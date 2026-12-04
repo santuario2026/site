@@ -787,6 +787,18 @@
     });
 
     function showToast(msg) {
+      async function forceReloadPage() {
+      showToast("Atualizando...");
+      if ("caches" in window) {
+        try {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        } catch (_) {}
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.set("_v", Date.now());
+      window.location.replace(url.toString());
+    }
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.style.display = "block";
