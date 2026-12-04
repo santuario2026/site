@@ -784,7 +784,12 @@
         }
       }
       await refreshAllData(false);
-    });
+    })
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          refreshAllData(false);
+        }
+      });;
 
     function showToast(msg) {
       async function forceReloadPage() {
