@@ -774,32 +774,31 @@
     }
 
     window.addEventListener("DOMContentLoaded", async () => {
-      const savedSession = localStorage.getItem("igreja_ministro_session");
-      if (savedSession) {
-        try {
-          const parsed = JSON.parse(savedSession);
-          if (parsed && parsed.id && parsed.usuario) currentMinistro = parsed;
-        } catch (_) {
-          localStorage.removeItem("igreja_ministro_session");
-        }
-      }
-      await refreshAllData(false);
-    })
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") {
-          refreshAllData(false);
-        }
-      });;
+  const savedSession = localStorage.getItem("igreja_ministro_session");
+  if (savedSession) {
+    try {
+      const parsed = JSON.parse(savedSession);
+      if (parsed && parsed.id && parsed.usuario) currentMinistro = parsed;
+    } catch (_) {
+      localStorage.removeItem("igreja_ministro_session");
+    }
+  }
+  await refreshAllData(false);
+});
 
-    function showToast(msg) {
-      async function forceReloadPage() {
-      showToast("Atualizando...");
-      if ("caches" in window) {
-        try {
-          const keys = await caches.keys();
-          await Promise.all(keys.map(k => caches.delete(k)));
-        } catch (_) {}
-      }
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    refreshAllData(false);
+  }
+});
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
+}
       const url = new URL(window.location.href);
       url.searchParams.set("_v", Date.now());
       window.location.replace(url.toString());
