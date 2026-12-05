@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SANTUÁRIO DA FÉ — Portal Institucional</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="logo.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Santuário da Fé" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cor-primaria: #090d16;
+      --cor-destaque: #38bdf8;
+      --cor-superficie: rgba(15, 23, 42, 0.88);
+    }
+    * {
+      -webkit-tap-highlight-color: transparent;
+      border-radius: 0px !important;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--cor-primaria);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: #e2e8f0;
+    }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+    .text-destaque { color: var(--cor-destaque); }
+    .bg-destaque { background-color: var(--cor-destaque); }
+    .border-destaque { border-color: var(--cor-destaque); }
+    .overlay-backdrop {
+      background: linear-gradient(180deg, rgba(9, 13, 22, 0.82) 0%, rgba(9, 13, 22, 0.94) 45%, rgba(9, 13, 22, 0.98) 100%);
+    }
+    .card-dark {
+      background: var(--cor-superficie);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      backdrop-filter: blur(8px);
+    }
+    .card-dark:hover {
+      border-color: rgba(148, 163, 184, 0.34);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- TOAST -->
+  <div id="toast" style="display:none;" class="fixed top-4 right-4 z-50 bg-slate-950 text-slate-100 border border-sky-400/60 px-5 py-3 shadow-2xl text-xs font-mono-tech max-w-sm"></div>
+
+  <!-- CAMADA SOBRE O FUNDO -->
+  <div class="overlay-backdrop min-h-screen flex flex-col flex-1">
+
+    <!-- CABEÇALHO PÚBLICO -->
+    <header id="public-header" class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/90">
+      <!-- BOTÃO ATUALIZAR PÁGINA -->
+          <button onclick="refreshAllData(true)" title="Atualizar página" class="w-9 h-9 border border-slate-800 hover:border-slate-600 bg-slate-900/80 flex items-center justify-center text-slate-300 hover:text-white shrink-0 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+          </button>
+      <div class="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+        <button onclick="switchPublicTab('inicio')" class="flex items-center gap-3 text-left min-w-0">
+          <span id="nav-church-name" class="text-sm sm:text-base font-extrabold tracking-wider uppercase text-white truncate">
+            SANTUÁRIO DA FÉ
+          </span>
+        </button>
+
+        <div class="flex items-center gap-4 sm:gap-7 overflow-x-auto">
+          <nav class="flex items-center gap-4 sm:gap-6 text-xs font-medium text-slate-400 shrink-0">
+            <button id="pub-tab-inicio" onclick="switchPublicTab('inicio')" class="py-5 border-b-2 border-sky-400 text-white transition">
+              Cultos & Mídia
+            </button>
+            <button id="pub-tab-escala" onclick="switchPublicTab('escala')" class="py-5 border-b-2 border-transparent hover:text-slate-200 transition">
+              Escala da Dança
+            </button>
+            <button id="pub-tab-rifas" onclick="switchPublicTab('rifas')" class="py-5 border-b-2 border-transparent hover:text-slate-200 transition">
+              Rifas
+            </button>
+            <button id="pub-tab-facaparte" onclick="switchPublicTab('facaparte')" class="py-5 border-b-2 border-transparent hover:text-slate-200 transition">
+              Faça Parte
+            </button>
+          </nav>
+
+          <!-- ÍCONE DISCRETO DE USUÁRIO -->
+          <button onclick="handleUserIconClick()" title="Acesso" class="w-9 h-9 border border-slate-800 hover:border-slate-600 bg-slate-900/80 flex items-center justify-center text-slate-300 hover:text-white shrink-0 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- PORTAL PÚBLICO (VISITANTES) -->
+    <!-- ===================================================================== -->
+    <main id="public-portal-wrap" class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-8 py-10 pb-24">
+
+      <!-- 1. CULTOS & MÍDIA -->
+      <section id="view-inicio" class="flex flex-col gap-12">
+        <div class="py-10 sm:py-16 text-center border-b border-slate-800/80">
+          <p class="font-mono-tech text-xs text-destaque uppercase tracking-widest mb-3">
+            // portal institucional
+          </p>
+          <h1 id="hero-title" class="text-4xl sm:text-6xl font-extrabold tracking-tight uppercase text-white">
+            SANTUÁRIO DA FÉ
+          </h1>
+          <p id="hero-subtitle" class="text-sm sm:text-base text-slate-300 mt-4 max-w-xl mx-auto leading-relaxed">
+            Gestão, comunhão e serviço em um só lugar.
+          </p>
+          <div class="flex flex-wrap justify-center gap-3 mt-8">
+            <button onclick="switchPublicTab('escala')" class="px-6 py-2.5 bg-destaque text-slate-950 text-xs font-bold uppercase tracking-wider hover:opacity-90 transition">
+              Ver Escalas
+            </button>
+            <button onclick="switchPublicTab('rifas')" class="px-6 py-2.5 border border-slate-600 hover:border-white text-white text-xs font-mono-tech uppercase tracking-wider transition">
+              Rifas Ativas
+            </button>
+          </div>
+        </div>
+
+        <div class="max-w-4xl mx-auto w-full">
+          <p class="font-mono-tech text-xs text-destaque mb-1">// sobre nós</p>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mb-4">Nossa História & Missão</h2>
+          <div id="church-history-text" class="text-sm sm:text-base text-slate-300 leading-relaxed space-y-3">
+            <p>Somos uma comunidade dedicada à adoração, ao serviço ao próximo e ao fortalecimento das famílias através da Palavra.</p>
+            <p>Acompanhe aqui os registros dos nossos cultos, as escalas do ministério de dança, nossas ações solidárias e os contatos diretos da liderança.</p>
+          </div>
+        </div>
+
+        <div class="max-w-5xl mx-auto w-full">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <p class="font-mono-tech text-xs text-destaque">// registros & acontecimentos</p>
+              <h3 class="text-lg sm:text-xl font-bold text-white">Destaques & Cultos</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="moveCarousel(-1)" class="w-9 h-9 border border-slate-700 hover:border-white bg-slate-900/90 text-white font-mono-tech text-sm flex items-center justify-center transition">
+                ‹
+              </button>
+              <button onclick="moveCarousel(1)" class="w-9 h-9 border border-slate-700 hover:border-white bg-slate-900/90 text-white font-mono-tech text-sm flex items-center justify-center transition">
+                ›
+              </button>
+            </div>
+          </div>
+
+          <div class="card-dark p-4 sm:p-6 relative">
+            <div id="carousel-track" class="grid sm:grid-cols-2 gap-5"></div>
+            <div id="carousel-dots" class="flex justify-center gap-2 mt-5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. ESCALA DA DANÇA (VISITANTE) -->
+      <section id="view-escala" style="display:none;" class="flex flex-col gap-6 max-w-4xl mx-auto">
+        <div class="text-center py-4">
+          <h2 class="text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-white">ESCALA DA DANÇA</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-2">Escala de serviço, ministros e vestes do ministério de dança.</p>
+        </div>
+
+        <div class="card-dark px-5 py-3.5 flex items-center justify-between">
+          <button onclick="changeMonth(-1)" class="px-3.5 py-2 border border-slate-700 hover:border-slate-500 text-xs font-mono-tech text-slate-200">← Mês Anterior</button>
+          <h3 id="month-label" class="text-base sm:text-lg font-bold capitalize text-white">Mês / Ano</h3>
+          <button onclick="changeMonth(1)" class="px-3.5 py-2 border border-slate-700 hover:border-slate-500 text-xs font-mono-tech text-slate-200">Próximo Mês →</button>
+        </div>
+
+        <div class="card-dark overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-900/90 border-b border-slate-700 text-xs font-mono-tech uppercase text-slate-300">
+                  <th class="py-3.5 px-5">Data</th>
+                  <th class="py-3.5 px-5">Ministros</th>
+                  <th class="py-3.5 px-5">Veste do Dia</th>
+                </tr>
+              </thead>
+              <tbody id="escala-table-body" class="divide-y divide-slate-800 text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card-dark border border-sky-400/50 p-4 text-center">
+          <p class="text-xs sm:text-sm font-medium text-slate-200 uppercase leading-relaxed">
+            <strong class="text-destaque">ATENÇÃO:</strong> ESTAR OBRIGATORIAMENTE DE LEGGING E COLLANT! CHEGAR COM 15 MIN DE ANTECEDÊNCIA E, NA SEMANA QUE FOR DANÇAR, TIRAR UM TEMPO PARA OUVIR OS LOUVORES E SE CONECTAR COM DEUS.
+          </p>
+        </div>
+      </section>
+
+      <!-- 3. RIFAS (VISITANTE) -->
+      <section id="view-rifas" style="display:none;" class="flex flex-col gap-6 max-w-5xl mx-auto">
+        <div id="rifas-tabs" class="flex gap-2 overflow-x-auto border-b border-slate-800 pb-3"></div>
+
+        <div id="active-rifa-panel" style="display:none;" class="flex flex-col gap-6">
+          <div class="card-dark p-5 sm:p-7 flex flex-col sm:flex-row gap-6 items-start">
+            <img id="rifa-prize-img" src="" alt="Prêmio" style="display:none;" class="w-full sm:w-56 h-44 object-cover border border-slate-700 shrink-0" />
+            <div class="flex-1 min-w-0">
+              <h2 id="rifa-title" class="text-xl sm:text-2xl font-bold text-white">Título da Rifa</h2>
+              <p id="rifa-causa-text" class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed"></p>
+              <div class="mt-4 space-y-1 text-xs sm:text-sm font-mono-tech">
+                <p class="text-white">Valor do Número: <strong id="rifa-price-tag" class="text-destaque">R$ 0,00</strong></p>
+                <p class="text-slate-300">Números Disponíveis: <strong id="rifa-stats-tag" class="text-white">0 / 0</strong></p>
+              </div>
+              <div class="flex items-center gap-5 mt-4 pt-3 border-t border-slate-800 text-xs font-mono-tech">
+                <span class="flex items-center gap-2"><span class="w-3.5 h-3.5 bg-slate-200 inline-block"></span> Disponível</span>
+                <span class="flex items-center gap-2"><span class="w-3.5 h-3.5 bg-slate-800 border border-slate-600 inline-block"></span> Indisponível</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="visitor-numbers-grid" class="grid grid-cols-5 sm:grid-cols-10 md:grid-cols-15 gap-1.5"></div>
+        </div>
+
+        <div id="empty-rifas" style="display:none;" class="card-dark p-10 text-center">
+          <p class="font-mono-tech text-xs text-slate-400">// nenhuma rifa ativa no momento</p>
+        </div>
+      </section>
+
+      <!-- 4. FAÇA PARTE (VISITANTE) -->
+      <section id="view-facaparte" style="display:none;" class="max-w-3xl mx-auto flex flex-col gap-5">
+        <div class="text-center py-2">
+          <h2 class="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-white">FAÇA PARTE</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1.5">Entre em contato com nossos líderes e responsáveis.</p>
+        </div>
+
+        <div id="public-contatos-list" class="flex flex-col gap-2.5"></div>
+
+        <div id="public-facaparte-note-wrap" style="display:none;" class="card-dark p-3.5 text-center">
+          <p id="public-facaparte-note" class="text-xs text-slate-300"></p>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- PAINEL DO MINISTRO / ADMIN -->
+    <!-- ===================================================================== -->
+    <div id="admin-dashboard-wrap" style="display:none;" class="flex-1 flex flex-col md:flex-row min-h-[calc(100vh-4rem)] bg-slate-950/95">
+      <!-- MENU LATERAL FIXO -->
+      <aside class="w-full md:w-64 bg-slate-950 border-b md:border-b-0 md:border-r border-slate-800 p-4 flex flex-col justify-between shrink-0">
+        <div>
+          <div class="px-3 py-2 mb-4 border-b border-slate-800">
+            <p class="font-mono-tech text-[10px] uppercase tracking-widest text-destaque">Santuário da Fé</p>
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-white mt-0.5">Painel do Ministro</h2>
+            <p id="admin-logged-user" class="font-mono-tech text-[11px] text-emerald-400 mt-1 truncate"></p>
+          </div>
+
+          <nav class="flex md:flex-col gap-1 overflow-x-auto text-xs font-medium">
+            <button id="side-btn-destaques" onclick="switchAdminSection('destaques')" class="flex items-center gap-2.5 px-3.5 py-2.5 border border-sky-400/50 bg-sky-500/10 text-white text-left shrink-0 transition">
+              <span>★</span> Destaques & Mídia
+            </button>
+            <button id="side-btn-escala" onclick="switchAdminSection('escala')" class="flex items-center gap-2.5 px-3.5 py-2.5 border border-transparent text-slate-400 hover:text-white text-left shrink-0 transition">
+              <span>📅</span> Escala da Dança
+            </button>
+            <button id="side-btn-rifas" onclick="switchAdminSection('rifas')" class="flex items-center gap-2.5 px-3.5 py-2.5 border border-transparent text-slate-400 hover:text-white text-left shrink-0 transition">
+              <span>🎟</span> Rifas
+            </button>
+            <button id="side-btn-facaparte" onclick="switchAdminSection('facaparte')" class="flex items-center gap-2.5 px-3.5 py-2.5 border border-transparent text-slate-400 hover:text-white text-left shrink-0 transition">
+              <span>👥</span> Faça Parte
+            </button>
+            <button id="side-btn-layout" onclick="switchAdminSection('layout')" class="flex items-center gap-2.5 px-3.5 py-2.5 border border-transparent text-slate-400 hover:text-white text-left shrink-0 transition">
+              <span>🖼</span> Layout & Aparência
+            </button>
+            <button id="side-btn-ministros" onclick="switchAdminSection('ministros')" class="flex items-center gap-2.5 px-3.5 py-2.5 border border-transparent text-slate-400 hover:text-white text-left shrink-0 transition">
+              <span>🔐</span> Ministros & Acesso
+            </button>
+          </nav>
+        </div>
+
+        <div class="pt-4 mt-4 border-t border-slate-800 flex md:flex-col gap-2">
+          <button onclick="exitAdminToPublic()" class="w-full px-3.5 py-2 border border-slate-700 hover:border-slate-500 text-xs font-mono-tech text-slate-300 text-left">
+            ← Ver Site Público
+          </button>
+          <button onclick="logoutMinistro()" class="w-full px-3.5 py-2 border border-red-800/70 bg-red-950/40 hover:bg-red-900/50 text-xs font-mono-tech text-red-300 text-left">
+            ↪ Sair
+          </button>
+        </div>
+      </aside>
+
+      <!-- ÁREA DE CONTEÚDO ISOLADA POR ABA SELECIONADA -->
+      <div class="flex-1 p-4 sm:p-8 max-w-5xl w-full mx-auto">
+
+        <!-- ABA ADMIN 1: DESTAQUES & MÍDIA -->
+        <section id="admin-sec-destaques" class="flex flex-col gap-6">
+          <div class="card-dark p-6">
+            <h3 class="text-base font-bold text-white border-b border-slate-800 pb-3 mb-5">Destaques & Mídia</h3>
+            <form onsubmit="publishMedia(event)" class="grid md:grid-cols-2 gap-5">
+              <div class="flex flex-col gap-3">
+                <select id="media-type" onchange="toggleMediaInputMode()" class="px-3.5 py-2.5 bg-slate-950 border border-slate-700 text-xs font-mono-tech text-slate-200">
+                  <option value="foto">Fotografia (Armazenamento ou URL)</option>
+                  <option value="video">Vídeo (YouTube ou MP4)</option>
+                </select>
+                <label id="media-file-wrap" class="flex-1 min-h-[140px] border border-dashed border-slate-600 hover:border-sky-400 bg-slate-950/60 p-4 flex flex-col items-center justify-center text-center cursor-pointer transition">
+                  <span class="text-xs font-medium text-slate-300">Clique para selecionar foto do armazenamento</span>
+                  <span class="text-[11px] font-mono-tech text-slate-500 mt-1">JPG, PNG, WEBP</span>
+                  <input id="media-file" type="file" accept="image/*" onchange="previewMediaFile(event)" class="hidden" />
+                  <img id="media-file-preview" src="" alt="" style="display:none;" class="mt-3 max-h-28 object-cover border border-slate-700" />
+                </label>
+                <input id="media-url" type="text" placeholder="Ou cole o link da foto / vídeo..." class="px-3.5 py-2.5 bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+
+              <div class="flex flex-col justify-between gap-3">
+                <div class="flex flex-col gap-3">
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">Título</label>
+                    <input id="media-title" type="text" required placeholder="Ex: Culto de Domingo / Vencedores da Rifa" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 text-xs text-white" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">Descrição</label>
+                    <textarea id="media-desc" rows="4" placeholder="Detalhes do destaque..." class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 text-xs text-white"></textarea>
+                  </div>
+                </div>
+                <button type="submit" class="self-end px-6 py-2.5 bg-destaque text-slate-950 text-xs font-bold uppercase tracking-wider hover:opacity-90">
+                  Publicar Destaque
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card-dark p-6">
+            <h3 class="text-base font-bold text-white border-b border-slate-800 pb-3 mb-4">Destaques Publicados</h3>
+            <div id="admin-media-list" class="flex flex-col divide-y divide-slate-800"></div>
+          </div>
+        </section>
+
+        <!-- ABA ADMIN 2: ESCALA DA DANÇA -->
+        <section id="admin-sec-escala" style="display:none;" class="flex flex-col gap-6">
+          <div class="card-dark p-6">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
+              <div>
+                <h3 class="text-base font-bold text-white">Gerenciar Escala da Dança</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Clique em qualquer dia do calendário para adicionar vários ministros e a veste do dia.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="changeMonth(-1)" class="px-3 py-1.5 border border-slate-700 text-xs font-mono-tech text-slate-200">←</button>
+                <span id="admin-month-label" class="text-xs font-mono-tech font-bold capitalize text-white px-2">Mês / Ano</span>
+                <button onclick="changeMonth(1)" class="px-3 py-1.5 border border-slate-700 text-xs font-mono-tech text-slate-200">→</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-mono-tech text-slate-400 mb-2">
+              <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+            </div>
+            <div id="admin-calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+          </div>
+        </section>
+
+        <!-- ABA ADMIN 3: RIFAS -->
+        <section id="admin-sec-rifas" style="display:none;" class="flex flex-col gap-6">
+          <div class="card-dark p-6 flex flex-wrap items-center justify-between gap-3">
+            <div id="admin-rifas-tabs" class="flex gap-2 overflow-x-auto"></div>
+            <div class="flex gap-2">
+              <button onclick="openNewRifaModal()" class="px-3.5 py-2 bg-destaque text-slate-950 text-xs font-bold">+ Nova Rifa</button>
+              <button onclick="openInadimplentesModal()" class="px-3.5 py-2 border border-amber-500/50 text-amber-300 text-xs font-mono-tech">Financeiro</button>
+            </div>
+          </div>
+
+          <div id="admin-rifa-panel" style="display:none;" class="card-dark p-6 flex flex-col gap-5">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 pb-4">
+              <div>
+                <h3 id="admin-rifa-title" class="text-lg font-bold text-white">Rifa</h3>
+                <p id="admin-rifa-meta" class="text-xs font-mono-tech text-slate-400 mt-1"></p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="openBulkAssignModal()" class="px-3 py-1.5 bg-sky-500/15 border border-sky-400/60 text-sky-300 text-xs font-mono-tech">+ Vários Números p/ Pessoa</button>
+                <button id="btn-toggle-multi" onclick="toggleMultiSelectMode()" class="px-3 py-1.5 border border-slate-600 text-slate-200 text-xs font-mono-tech">Seleção Múltipla</button>
+                <button onclick="deleteCurrentRifa()" class="px-3 py-1.5 border border-red-600/60 text-red-300 text-xs font-mono-tech">Excluir Rifa</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center text-xs font-mono-tech">
+              <div class="bg-blue-700 text-white py-1.5">Livre</div>
+              <div class="bg-amber-600 text-white py-1.5">Não Pago</div>
+              <div class="bg-emerald-700 text-white py-1.5">Pago</div>
+            </div>
+
+            <div id="admin-numbers-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
+          </div>
+        </section>
+
+        <!-- ABA ADMIN 4: FAÇA PARTE -->
+        <section id="admin-sec-facaparte" style="display:none;" class="flex flex-col gap-6">
+          <div class="card-dark p-6">
+            <h3 class="text-base font-bold text-white border-b border-slate-800 pb-3 mb-4">Contatos de Líderes, Pastoras & Bispas</h3>
+            <form onsubmit="addContato(event)" class="grid sm:grid-cols-3 gap-3 mb-5">
+              <input id="new-contato-nome" type="text" required placeholder="Nome (Ex: Bispa Solange Silva)" class="px-3.5 py-2.5 bg-slate-950 border border-slate-700 text-xs text-white" />
+              <input id="new-contato-whats" type="text" required placeholder="WhatsApp (Ex: 11 99999-0001)" class="px-3.5 py-2.5 bg-slate-950 border border-slate-700 text-xs text-white" />
+              <button type="submit" class="py-2.5 bg-destaque text-slate-950 text-xs font-bold uppercase">Adicionar Contato</button>
+            </form>
+            <div id="admin-contatos-list" class="flex flex-col gap-2"></div>
+          </div>
+
+          <div class="card-dark p-6">
+            <h3 class="text-base font-bold text-white border-b border-slate-800 pb-3 mb-4">Recado Opcional na Aba Faça Parte</h3>
+            <form onsubmit="saveFacaParteNote(event)" class="flex flex-col gap-3">
+              <textarea id="cfg-facaparte-note" rows="2" placeholder="Deixe em branco para não exibir nada abaixo dos contatos..." class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 text-xs text-white"></textarea>
+              <button type="submit" class="self-end px-5 py-2 bg-white text-slate-950 text-xs font-bold">Salvar Recado</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- ABA ADMIN 5: LAYOUT & APARÊNCIA -->
+        <section id="admin-sec-layout" style="display:none;" class="flex flex-col gap-6">
+          <div class="card-dark p-6">
+            <h3 class="text-base font-bold text-white border-b border-slate-800 pb-3 mb-5">Foto de Fundo, Paleta Automática & Textos</h3>
+            <form onsubmit="saveSiteLayout(event)" class="grid sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2 bg-slate-950/70 border border-dashed border-slate-700 p-4">
+                <label class="block text-xs font-bold text-white mb-1">Carregar Foto de Fundo do Armazenamento</label>
+                <p class="text-[11px] text-slate-400 mb-3">Ao selecionar uma foto, a paleta de cores do portal será ajustada automaticamente para combinar com a imagem.</p>
+                <input id="cfg-bg-file" type="file" accept="image/*" onchange="handleBgUploadAndPalette(event)" class="w-full text-xs text-slate-300" />
+                <div id="extracted-palette-preview" style="display:none;" class="flex items-center gap-3 mt-3 pt-3 border-t border-slate-800 text-xs font-mono-tech">
+                  <span class="text-slate-400">Paleta extraída:</span>
+                  <span id="swatch-primary" class="w-6 h-6 border border-white/40 inline-block"></span>
+                  <span id="swatch-accent" class="w-6 h-6 border border-white/40 inline-block"></span>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Cor Base (Primária)</label>
+                <input id="cfg-color-primary" type="color" value="#090d16" class="w-full h-10 bg-slate-950 border border-slate-700 cursor-pointer" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Cor de Destaque</label>
+                <input id="cfg-color-accent" type="color" value="#38bdf8" class="w-full h-10 bg-slate-950 border border-slate-700 cursor-pointer" />
+              </div>
+
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Nome da Igreja</label>
+                <input id="cfg-church-name" type="text" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Subtítulo Principal</label>
+                <input id="cfg-church-sub" type="text" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 text-xs text-white" />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs text-slate-400 mb-1">Texto "Nossa História & Missão"</label>
+                <textarea id="cfg-church-history" rows="3" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 text-xs text-white"></textarea>
+              </div>
+
+              <button type="submit" class="sm:col-span-2 py-3 bg-destaque text-slate-950 text-xs font-bold uppercase tracking-wider">
+                Aplicar Fundo & Paleta no Portal
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- ABA ADMIN 6: MINISTROS & ACESSO -->
+        <section id="admin-sec-ministros" style="display:none;" class="flex flex-col gap-6">
+          <div class="card-dark p-6">
+            <h3 class="text-base font-bold text-white border-b border-slate-800 pb-3 mb-4">Alterar Minha Senha</h3>
+            <form onsubmit="changeOwnPassword(event)" class="grid sm:grid-cols-3 gap-3">
+              <input id="own-new-pass" type="text" required placeholder="Nova senha" class="px-3.5 py-2.5 bg-slate-950 border border-slate-700 text-xs text-white" />
+              <input id="own-confirm-pass" type="text" required placeholder="Confirmar nova senha" class="px-3.5 py-2.5 bg-slate-950 border border-slate-700 text-xs text-white" />
+              <button type="submit" class="py-2.5 bg-destaque text-slate-950 text-xs font-bold uppercase">Atualizar Senha</button>
+            </form>
+          </div>
+
+          <div id="admin-only-ministros-box" style="display:none;" class="card-dark p-6">
+            <h3 class="text-base font-bold text-white border-b border-slate-800 pb-3 mb-4">Cadastrar & Gerenciar Ministros</h3>
+            <form onsubmit="createMinistroUser(event)" class="grid sm:grid-cols-4 gap-3 mb-5">
+              <input id="new-min-nome" type="text" required placeholder="Nome" class="px-3.5 py-2.5 bg-slate-950 border border-slate-700 text-xs text-white" />
+              <input id="new-min-user" type="text" required placeholder="Usuário" class="px-3.5 py-2.5 bg-slate-950 border border-slate-700 text-xs text-white" />
+              <input id="new-min-pass" type="text" required placeholder="Senha" class="px-3.5 py-2.5 bg-slate-950 border border-slate-700 text-xs text-white" />
+              <button type="submit" class="py-2.5 bg-white text-slate-950 text-xs font-bold">Adicionar</button>
+            </form>
+            <div id="ministros-list" class="flex flex-col gap-2"></div>
+          </div>
+
+          <div class="card-dark p-6">
+            <h3 class="text-base font-bold text-white border-b border-slate-800 pb-3 mb-4">Histórico de Alterações</h3>
+            <div id="audit-logs-list" class="flex flex-col gap-2 max-h-60 overflow-y-auto"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- BARRA SELEÇÃO MÚLTIPLA RIFAS -->
+    <div id="multi-action-bar" style="display:none;" class="fixed bottom-4 inset-x-4 mx-auto z-40 max-w-md bg-slate-950 text-white border border-sky-400/50 p-4 shadow-2xl flex flex-col gap-3">
+      <div class="flex justify-between items-center text-xs font-mono-tech">
+        <span id="multi-bar-count">0 números</span>
+        <span id="multi-bar-total" class="text-emerald-400">Total: R$ 0,00</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="toggleMultiSelectMode()" class="py-2 border border-slate-700 text-xs font-mono-tech text-slate-300">Cancelar</button>
+        <button onclick="openMultiModal()" class="py-2 bg-destaque text-slate-950 text-xs font-bold">Confirmar</button>
+      </div>
+    </div>
+
+    <!-- MODAL LOGIN -->
+    <div id="modal-login" style="display:none;" class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+      <form onsubmit="submitMinistroLogin(event)" class="bg-slate-950 w-full max-w-sm border border-slate-800 p-7 shadow-2xl flex flex-col gap-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h3 class="font-mono-tech text-sm font-bold text-white">Acesso Restrito</h3>
+          <button type="button" onclick="closeLoginModal()" class="w-7 h-7 border border-slate-800 text-slate-400 text-xs">✕</button>
+        </div>
+        <div>
+          <label class="block font-mono-tech text-[10px] uppercase text-slate-400 mb-1">Usuário</label>
+          <input id="login-user" type="text" required placeholder="admin" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block font-mono-tech text-[10px] uppercase text-slate-400 mb-1">Senha</label>
+          <input id="login-pass" type="password" required placeholder="••••" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 text-xs text-white" />
+        </div>
+        <p id="login-error-detail" style="display:none;" class="text-xs font-mono-tech text-red-300 bg-red-950/60 border border-red-800 p-2.5"></p>
+        <button type="submit" class="w-full py-2.5 bg-destaque text-slate-950 text-xs font-bold uppercase">Entrar</button>
+      </form>
+    </div>
+
+    <!-- MODAL ESCALA DA DANÇA (SUPORTE A MÚLTIPLOS NOMES) -->
+    <div id="modal-escala-day" style="display:none;" class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+      <form onsubmit="saveEscalaDay(event)" class="bg-slate-950 w-full max-w-md border border-slate-800 p-6 shadow-2xl flex flex-col gap-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h3 id="escala-modal-title" class="font-mono-tech text-sm font-bold text-white">Dia</h3>
+          <button type="button" onclick="closeEscalaModal()" class="w-7 h-7 border border-slate-800 text-slate-400 text-xs">✕</button>
+        </div>
+
+        <div>
+          <label class="block font-mono-tech text-[10px] uppercase text-slate-400 mb-1.5">Ministros Escalados (adicione 1 ou mais nomes)</label>
+          <div id="escala-ministros-chips" class="flex flex-wrap gap-1.5 mb-2 min-h-[28px]"></div>
+          <div class="flex gap-2">
+            <input id="inp-escala-novo-ministro" type="text" onkeydown="handleEscalaMinistroKey(event)" placeholder="Digite um nome e clique em +" class="flex-1 px-3.5 py-2 bg-slate-900 border border-slate-700 text-xs text-white" />
+            <button type="button" onclick="addEscalaMinistroChip()" class="px-3.5 py-2 bg-sky-500/20 border border-sky-400 text-sky-300 text-xs font-mono-tech font-bold">+ Add</button>
+          </div>
+          <!-- SUGESTÕES RÁPIDAS DE NOMES JÁ USADOS -->
+          <div id="escala-quick-names" class="flex flex-wrap gap-1 mt-2"></div>
+        </div>
+
+        <div>
+          <label class="block font-mono-tech text-[10px] uppercase text-slate-400 mb-1">Veste do Dia</label>
+          <input id="inp-escala-vestes" type="text" placeholder="Ex: Legging preta, collant branco e faixa dourada" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 text-xs text-white" />
+        </div>
+
+        <div class="flex justify-between pt-2 border-t border-slate-800">
+          <button type="button" onclick="deleteEscalaDay()" class="px-4 py-2 border border-red-700 text-red-300 text-xs font-mono-tech">Limpar Dia</button>
+          <button type="submit" class="px-6 py-2 bg-destaque text-slate-950 text-xs font-bold uppercase">Guardar Escala</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- MODAL NOVA RIFA -->
+    <div id="modal-new-rifa" style="display:none;" class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+      <form onsubmit="submitNewRifa(event)" class="bg-slate-950 w-full max-w-md border border-slate-800 p-6 shadow-2xl flex flex-col gap-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h3 class="font-mono-tech text-sm font-bold text-white">Nova Rifa</h3>
+          <button type="button" onclick="closeNewRifaModal()" class="w-7 h-7 border border-slate-800 text-slate-400 text-xs">✕</button>
+        </div>
+        <input id="new-rifa-name" type="text" required placeholder="Nome da Rifa / Prêmio" class="px-3.5 py-2.5 bg-slate-900 border border-slate-700 text-xs text-white" />
+        <textarea id="new-rifa-causa" rows="2" required placeholder="Finalidade / Causa nobre" class="px-3.5 py-2.5 bg-slate-900 border border-slate-700 text-xs text-white"></textarea>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Foto do Prêmio (Armazenamento ou Link)</label>
+          <input id="new-rifa-foto-file" type="file" accept="image/*" onchange="handlePrizeFile(event)" class="w-full text-xs text-slate-400 mb-1.5" />
+          <input id="new-rifa-foto" type="text" placeholder="Ou URL da foto" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 text-xs text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Valor (R$)</label>
+            <input id="new-rifa-price" type="number" step="0.01" min="0.50" value="10.00" required class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Qtd. (máx 170)</label>
+            <input id="new-rifa-qty" type="number" min="1" max="170" value="50" required class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 text-xs text-white" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 bg-destaque text-slate-950 text-xs font-bold">Criar Rifa</button>
+      </form>
+    </div>
+
+    <!-- MODAL NÚMERO RIFA (PERMITE TAMBÉM ADICIONAR MAIS NÚMEROS PARA A MESMA PESSOA) -->
+    <div id="modal-num" style="display:none;" class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+      <div class="bg-slate-950 w-full max-w-sm border border-slate-800 p-6 shadow-2xl flex flex-col gap-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-3">
+            <span id="m-num-badge" class="w-10 h-10 bg-slate-900 border border-slate-700 text-white font-mono-tech font-bold text-sm flex items-center justify-center">01</span>
+            <div>
+              <h3 id="m-num-status" class="text-xs font-mono-tech font-bold text-white">Livre</h3>
+              <p id="m-num-audit" class="text-[11px] text-emerald-400 font-mono-tech"></p>
+            </div>
+          </div>
+          <button onclick="closeNumModal()" class="w-7 h-7 border border-slate-800 text-slate-400 text-xs">✕</button>
+        </div>
+
+        <div>
+          <label class="block font-mono-tech text-[10px] uppercase text-slate-400 mb-1">Nome do Comprador</label>
+          <input id="m-buyer-input" type="text" placeholder="Nome da pessoa" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 text-xs text-white" />
+        </div>
+
+        <div id="m-person-other-nums" style="display:none;" class="bg-slate-900/90 border border-slate-800 p-2.5 text-[11px] font-mono-tech text-slate-300"></div>
+
+        <div>
+          <label class="block font-mono-tech text-[10px] uppercase text-slate-400 mb-1">Adicionar outros números para essa pessoa (opcional)</label>
+          <input id="m-extra-nums-input" type="text" placeholder="Ex: 5, 12, 20-23" class="w-full px-3.5 py-2 bg-slate-900 border border-slate-700 text-xs font-mono-tech text-white" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="saveNumber(false)" class="py-2.5 bg-amber-600 text-white text-xs font-bold">Não Pago</button>
+          <button onclick="saveNumber(true)" class="py-2.5 bg-emerald-700 text-white text-xs font-bold">Pago</button>
+        </div>
+        <button id="m-btn-free" style="display:none;" onclick="clearNumber()" class="py-2 border border-red-700 text-red-300 text-xs font-mono-tech">Liberar Este Número</button>
+      </div>
+    </div>
+
+    <!-- MODAL ATRIBUIR VÁRIOS NÚMEROS DE UMA VEZ -->
+    <div id="modal-bulk-assign" style="display:none;" class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+      <div class="bg-slate-950 w-full max-w-sm border border-slate-800 p-6 shadow-2xl flex flex-col gap-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h3 class="text-xs font-mono-tech font-bold text-white">Vários Números por Pessoa</h3>
+          <button onclick="closeBulkAssignModal()" class="w-7 h-7 border border-slate-800 text-slate-400 text-xs">✕</button>
+        </div>
+        <div>
+          <label class="block font-mono-tech text-[10px] uppercase text-slate-400 mb-1">Nome do Comprador</label>
+          <input id="bulk-buyer-input" type="text" placeholder="Nome da pessoa" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block font-mono-tech text-[10px] uppercase text-slate-400 mb-1">Números (separados por vírgula ou intervalo)</label>
+          <input id="bulk-nums-input" type="text" oninput="updateBulkPreview()" placeholder="Ex: 1, 7, 14, 20-25" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 text-xs font-mono-tech text-white" />
+          <p id="bulk-preview-info" class="text-[11px] font-mono-tech text-sky-400 mt-1.5"></p>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="submitBulkAssign(false)" class="py-2.5 bg-amber-600 text-white text-xs font-bold">Salvar Não Pago</button>
+          <button onclick="submitBulkAssign(true)" class="py-2.5 bg-emerald-700 text-white text-xs font-bold">Salvar Pago</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL MÚLTIPLOS (SELEÇÃO NA GRADE) -->
+    <div id="modal-multi" style="display:none;" class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+      <div class="bg-slate-950 w-full max-w-sm border border-slate-800 p-6 shadow-2xl flex flex-col gap-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h3 id="mm-title" class="text-xs font-mono-tech font-bold text-white">0 Selecionados</h3>
+          <button onclick="closeMultiModal()" class="w-7 h-7 border border-slate-800 text-slate-400 text-xs">✕</button>
+        </div>
+        <input id="mm-buyer-input" type="text" placeholder="Nome do comprador" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 text-xs text-white" />
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="saveMultiNumbers(false)" class="py-2.5 bg-amber-600 text-white text-xs font-bold">Não Pago</button>
+          <button onclick="saveMultiNumbers(true)" class="py-2.5 bg-emerald-700 text-white text-xs font-bold">Pago</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL FINANCEIRO (AGRUPADO POR PESSOA) -->
+    <div id="modal-financeiro" style="display:none;" class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+      <div class="bg-slate-950 w-full max-w-md border border-slate-800 p-6 shadow-2xl max-h-[85vh] flex flex-col gap-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h3 class="font-mono-tech text-sm font-bold text-white">Financeiro da Rifa</h3>
+          <button onclick="closeInadimplentesModal()" class="w-7 h-7 border border-slate-800 text-slate-400 text-xs">✕</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-emerald-950/60 border border-emerald-700/50 p-3.5">
+            <p class="font-mono-tech text-[10px] text-emerald-300">Arrecadado</p>
+            <p id="fin-arrecadado" class="text-base font-bold text-white mt-1">R$ 0,00</p>
+          </div>
+          <div class="bg-amber-950/60 border border-amber-700/50 p-3.5">
+            <p class="font-mono-tech text-[10px] text-amber-300">Pendente</p>
+            <p id="fin-pendente" class="text-base font-bold text-white mt-1">R$ 0,00</p>
+          </div>
+        </div>
+        <div id="fin-list" class="flex-1 overflow-y-auto flex flex-col gap-2"></div>
+      </div>
+    </div>
+
+    <footer class="border-t border-slate-800/80 py-5 px-4 sm:px-8 text-center text-xs font-mono-tech text-slate-500">
+      <span id="footer-church-name">Santuário da Fé</span> — Todos os direitos reservados
+    </footer>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://lzszxolmrhqibobrsjmq.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6c3p4b2xtcmhxaWJvYnJzam1xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTQ2MDcsImV4cCI6MjExMjA3MDYwN30.5XRc-82UFr92hK8BeNuvYmZn_AxaEfsANi3lrLPJGTU";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentMinistro = null;
+    let currentPublicTab = "inicio";
+    let currentAdminSec = "destaques";
+    let currentViewDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    let selectedEscalaIso = null;
+    let currentEscalaMinistros = [];
+
+    let siteConfig = {};
+    let mediaList = [];
+    let carouselIndex = 0;
+    let escalaMap = {};
+    let rifas = [];
+    let rifaNumeros = [];
+    let activeRifaId = null;
+    let selectedNum = null;
+    let multiSelectMode = false;
+    let multiSelectedNums = new Set();
+    let contatosList = [];
+    let ministrosList = [];
+    let auditLogs = [];
+
+    let uploadedMediaDataUrl = "";
+    let uploadedBgDataUrl = "";
+    let uploadedPrizeDataUrl = "";
+
+    function showEl(id, visible, displayType = "block") {
+      const el = document.getElementById(id);
+      if (el) el.style.display = visible ? displayType : "none";
+    }
+
+    function isAuthenticated() {
+      return Boolean(currentMinistro && currentMinistro.id && currentMinistro.usuario);
+    }
+
+    function isMasterAdmin() {
+      return Boolean(isAuthenticated() && currentMinistro.usuario === "admin");
+    }
+
+    function fileToCompressedDataUrl(file, maxWidth = 1100, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve({
+              dataUrl: canvas.toDataURL("image/jpeg", quality),
+              imgElement: img
+            });
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function extractPaletteFromImage(img) {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = 40;
+      canvas.height = 40;
+      ctx.drawImage(img, 0, 0, 40, 40);
+      const data = ctx.getImageData(0, 0, 40, 40).data;
+
+      let rSum = 0, gSum = 0, bSum = 0, count = 0;
+      let bestAccent = { r: 56, g: 189, b: 248, sat: -1 };
+
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        rSum += r; gSum += g; bSum += b; count++;
+
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        const sat = max === 0 ? 0 : (max - min) / max;
+        const lum = (r + g + b) / 3;
+        if (lum > 70 && lum < 230 && sat > bestAccent.sat) {
+          bestAccent = { r, g, b, sat };
+        }
+      }
+
+      const baseR = Math.max(8, Math.min(28, Math.round((rSum / count) * 0.16)));
+      const baseG = Math.max(11, Math.min(32, Math.round((gSum / count) * 0.16)));
+      const baseB = Math.max(18, Math.min(42, Math.round((bSum / count) * 0.20)));
+
+      const toHex = (n) => n.toString(16).padStart(2, "0");
+      const primaryHex = `#${toHex(baseR)}${toHex(baseG)}${toHex(baseB)}`;
+
+      const boost = (c) => Math.min(255, Math.max(95, Math.round(c * 1.18)));
+      const accentHex = bestAccent.sat > 0.15
+        ? `#${toHex(boost(bestAccent.r))}${toHex(boost(bestAccent.g))}${toHex(boost(bestAccent.b))}`
+        : "#38bdf8";
+
+      return { primaryHex, accentHex };
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const savedSession = localStorage.getItem("igreja_ministro_session");
+      if (savedSession) {
+        try {
+          const parsed = JSON.parse(savedSession);
+          if (parsed && parsed.id && parsed.usuario) currentMinistro = parsed;
+        } catch (_) {
+          localStorage.removeItem("igreja_ministro_session");
+        }
+      }
+      await refreshAllData(false);
+    })
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          refreshAllData(false);
+        }
+      });;
+
+    function showToast(msg) {
+      async function forceReloadPage() {
+      showToast("Atualizando...");
+      if ("caches" in window) {
+        try {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        } catch (_) {}
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.set("_v", Date.now());
+      window.location.replace(url.toString());
+    }
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
+    }
+
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function formatNumLabel(num, totalQty) {
+      return String(num).padStart(totalQty >= 100 ? 3 : 2, "0");
+    }
+
+    // Interpreta listas e intervalos de números (ex: "1, 5, 10-14")
+    function parseNumbersExpression(expr, maxQty) {
+      const result = new Set();
+      if (!expr) return [];
+      const parts = expr.split(/[,;\s]+/).filter(Boolean);
+      for (const part of parts) {
+        if (part.includes("-")) {
+          const [aStr, bStr] = part.split("-");
+          const a = parseInt(aStr, 10);
+          const b = parseInt(bStr, 10);
+          if (!isNaN(a) && !isNaN(b)) {
+            const start = Math.max(1, Math.min(a, b));
+            const end = Math.min(maxQty, Math.max(a, b));
+            for (let n = start; n <= end; n++) result.add(n);
+          }
+        } else {
+          const n = parseInt(part, 10);
+          if (!isNaN(n) && n >= 1 && n <= maxQty) result.add(n);
+        }
+      }
+      return Array.from(result).sort((a, b) => a - b);
+    }
+
+    async function logMinistroAction(acao) {
+      if (!isAuthenticated()) return;
+      await sb.from("igreja_logs").insert([{ ministro_nome: currentMinistro.nome, acao }]);
+    }
+
+    async function refreshAllData(feedback = true) {
+      try {
+        const [cfgRes, medRes, escRes, rRes, nRes, conRes] = await Promise.all([
+          sb.from("igreja_config").select("*"),
+          sb.from("igreja_midias").select("*").order("criado_em", { ascending: false }),
+          sb.from("igreja_escala").select("*"),
+          sb.from("rifas").select("*").order("criado_em", { ascending: false }),
+          sb.from("rifa_numeros").select("*"),
+          sb.from("igreja_contatos").select("*").order("ordem", { ascending: true }).order("criado_em", { ascending: true })
+        ]);
+
+        siteConfig = {};
+        (cfgRes.data || []).forEach(row => { siteConfig[row.chave] = row.valor; });
+        mediaList = medRes.data || [];
+        escalaMap = {};
+        (escRes.data || []).forEach(row => { escalaMap[row.data_iso] = row; });
+        rifas = rRes.data || [];
+        rifaNumeros = nRes.data || [];
+        contatosList = conRes.data || [];
+
+        if (isAuthenticated()) {
+          const [minRes, logRes] = await Promise.all([
+            sb.from("igreja_ministros").select("*").order("nome", { ascending: true }),
+            sb.from("igreja_logs").select("*").order("criado_em", { ascending: false }).limit(30)
+          ]);
+          ministrosList = minRes.data || [];
+          auditLogs = logRes.data || [];
+        }
+
+        applySiteTheme();
+        renderCarousel();
+        renderPublicEscala();
+        renderPublicRifas();
+        renderPublicContatos();
+
+        if (isAuthenticated()) {
+          renderAdminMediaList();
+          renderAdminCalendar();
+          renderAdminRifas();
+          renderAdminContatos();
+          renderAdminMinistros();
+        }
+
+        if (feedback) showToast("Atualizado.");
+      } catch (err) {
+        console.error("Erro Supabase:", err);
+      }
+    }
+
+    function applySiteTheme() {
+      const name = siteConfig.church_name || "SANTUÁRIO DA FÉ";
+      const sub = siteConfig.church_sub || "Gestão, comunhão e serviço em um só lugar.";
+      const history = siteConfig.church_history || "Somos uma comunidade dedicada à adoração, ao serviço ao próximo e ao fortalecimento das famílias através da Palavra.\nAcompanhe aqui os registros dos nossos cultos, as escalas do ministério de dança, nossas ações solidárias e os contatos diretos da liderança.";
+
+      document.getElementById("nav-church-name").textContent = name;
+      document.getElementById("hero-title").textContent = name;
+      document.getElementById("hero-subtitle").textContent = sub;
+      document.getElementById("footer-church-name").textContent = name;
+
+      document.getElementById("church-history-text").innerHTML = history
+        .split("\n")
+        .filter(Boolean)
+        .map(p => `<p>${p}</p>`)
+        .join("");
+
+      document.body.style.backgroundImage = siteConfig.bg_url ? `url("${siteConfig.bg_url}")` : "";
+      if (siteConfig.color_primary) document.documentElement.style.setProperty("--cor-primaria", siteConfig.color_primary);
+      if (siteConfig.color_accent) document.documentElement.style.setProperty("--cor-destaque", siteConfig.color_accent);
+
+      if (isAuthenticated()) {
+        document.getElementById("cfg-church-name").value = name;
+        document.getElementById("cfg-church-sub").value = sub;
+        document.getElementById("cfg-church-history").value = history;
+        document.getElementById("cfg-facaparte-note").value = siteConfig.facaparte_note || "";
+        if (siteConfig.color_primary) document.getElementById("cfg-color-primary").value = siteConfig.color_primary;
+        if (siteConfig.color_accent) document.getElementById("cfg-color-accent").value = siteConfig.color_accent;
+      }
+    }
+
+    // NAVEGAÇÃO PÚBLICA
+    function switchPublicTab(tab) {
+      currentPublicTab = tab;
+      showEl("admin-dashboard-wrap", false);
+      showEl("public-portal-wrap", true, "block");
+
+      ["inicio", "escala", "rifas", "facaparte"].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`pub-tab-${t}`);
+        const active = t === tab;
+        if (view) view.style.display = active ? "flex" : "none";
+        if (btn) {
+          btn.className = active
+            ? "py-5 border-b-2 border-destaque text-white transition"
+            : "py-5 border-b-2 border-transparent hover:text-slate-200 transition";
+        }
+      });
+    }
+
+    function handleUserIconClick() {
+      if (isAuthenticated()) {
+        openAdminDashboard();
+      } else {
+        document.getElementById("login-user").value = "";
+        document.getElementById("login-pass").value = "";
+        showEl("login-error-detail", false);
+        showEl("modal-login", true, "flex");
+      }
+    }
+
+    function closeLoginModal() {
+      showEl("modal-login", false);
+    }
+
+    async function submitMinistroLogin(e) {
+      e.preventDefault();
+      const usuario = document.getElementById("login-user").value.trim().toLowerCase();
+      const senha = document.getElementById("login-pass").value.trim();
+      const errBox = document.getElementById("login-error-detail");
+      showEl("login-error-detail", false);
+
+      const { data, error } = await sb
+        .from("igreja_ministros")
+        .select("*")
+        .eq("usuario", usuario)
+        .eq("senha", senha)
+        .maybeSingle();
+
+      if (error) {
+        errBox.textContent = "Erro no Supabase: " + error.message;
+        showEl("login-error-detail", true);
+        return;
+      }
+      if (!data) {
+        errBox.textContent = "Usuário ou senha incorretos.";
+        showEl("login-error-detail", true);
+        return;
+      }
+
+      currentMinistro = { id: data.id, nome: data.nome, usuario: data.usuario, cargo: data.cargo };
+      localStorage.setItem("igreja_ministro_session", JSON.stringify(currentMinistro));
+      closeLoginModal();
+      await refreshAllData(false);
+      openAdminDashboard();
+      showToast(`Bem-vindo(a), ${currentMinistro.nome}.`);
+    }
+
+    function openAdminDashboard() {
+      if (!isAuthenticated()) return;
+      showEl("public-portal-wrap", false);
+      showEl("admin-dashboard-wrap", true, "flex");
+      document.getElementById("admin-logged-user").textContent = `${currentMinistro.nome} (@${currentMinistro.usuario})`;
+      showEl("admin-only-ministros-box", isMasterAdmin(), "block");
+      switchAdminSection(currentAdminSec);
+    }
+
+    function exitAdminToPublic() {
+      switchPublicTab(currentPublicTab);
+    }
+
+    function logoutMinistro() {
+      currentMinistro = null;
+      localStorage.removeItem("igreja_ministro_session");
+      multiSelectMode = false;
+      multiSelectedNums.clear();
+      switchPublicTab("inicio");
+      showToast("Sessão encerrada.");
+    }
+
+    function switchAdminSection(sec) {
+      if (!isAuthenticated()) return;
+      currentAdminSec = sec;
+      ["destaques", "escala", "rifas", "facaparte", "layout", "ministros"].forEach(s => {
+        const panel = document.getElementById(`admin-sec-${s}`);
+        const btn = document.getElementById(`side-btn-${s}`);
+        const active = s === sec;
+        if (panel) panel.style.display = active ? "flex" : "none";
+        if (btn) {
+          btn.className = active
+            ? "flex items-center gap-2.5 px-3.5 py-2.5 border border-sky-400/50 bg-sky-500/10 text-white text-left shrink-0 transition"
+            : "flex items-center gap-2.5 px-3.5 py-2.5 border border-transparent text-slate-400 hover:text-white text-left shrink-0 transition";
+        }
+      });
+    }
+
+    // CARROSSEL
+    function toYoutubeEmbed(url) {
+      const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
+      return match ? `https://www.youtube.com/embed/${match[1]}` : null;
+    }
+
+    function moveCarousel(delta) {
+      if (!mediaList.length) return;
+      carouselIndex = (carouselIndex + delta + mediaList.length) % mediaList.length;
+      renderCarousel();
+    }
+
+    function renderCarousel() {
+      const track = document.getElementById("carousel-track");
+      const dots = document.getElementById("carousel-dots");
+      if (!mediaList.length) {
+        track.innerHTML = `<div class="sm:col-span-2 py-12 text-center text-xs font-mono-tech text-slate-400">// nenhum destaque publicado ainda</div>`;
+        dots.innerHTML = "";
+        return;
+      }
+
+      const visibleCount = Math.min(2, mediaList.length);
+      const items = [];
+      for (let i = 0; i < visibleCount; i++) {
+        items.push(mediaList[(carouselIndex + i) % mediaList.length]);
+      }
+
+      track.innerHTML = items.map(item => {
+        let mediaHtml = "";
+        if (item.tipo === "video") {
+          const yt = toYoutubeEmbed(item.url);
+          mediaHtml = yt
+            ? `<iframe class="w-full h-56" src="${yt}" allowfullscreen></iframe>`
+            : `<video class="w-full h-56 bg-black" controls src="${item.url}"></video>`;
+        } else {
+          mediaHtml = `<img src="${item.url}" alt="${item.titulo}" class="w-full h-56 object-cover border-b border-slate-800" />`;
+        }
+        return `
+          <article class="bg-slate-950/80 border border-slate-800 flex flex-col">
+            ${mediaHtml}
+            <div class="p-4">
+              <h4 class="text-base font-bold text-white">${item.titulo}</h4>
+              ${item.descricao ? `<p class="text-xs text-slate-400 mt-1 leading-relaxed">${item.descricao}</p>` : ""}
+            </div>
+          </article>`;
+      }).join("");
+
+      dots.innerHTML = mediaList.map((_, idx) => `
+        <button onclick="carouselIndex=${idx};renderCarousel()" class="w-2.5 h-2.5 ${idx === carouselIndex ? "bg-destaque" : "bg-slate-700"}"></button>
+      `).join("");
+    }
+
+    // ADMIN: DESTAQUES & MÍDIA
+    function toggleMediaInputMode() {
+      const tipo = document.getElementById("media-type").value;
+      showEl("media-file-wrap", tipo === "foto", "flex");
+    }
+
+    async function previewMediaFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const { dataUrl } = await fileToCompressedDataUrl(file, 960, 0.76);
+      uploadedMediaDataUrl = dataUrl;
+      const prev = document.getElementById("media-file-preview");
+      prev.src = dataUrl;
+      prev.style.display = "block";
+    }
+
+    async function publishMedia(e) {
+      e.preventDefault();
+      if (!isAuthenticated()) return;
+      const tipo = document.getElementById("media-type").value;
+      const titulo = document.getElementById("media-title").value.trim();
+      const typedUrl = document.getElementById("media-url").value.trim();
+      const url = (tipo === "foto" && uploadedMediaDataUrl) ? uploadedMediaDataUrl : typedUrl;
+      const descricao = document.getElementById("media-desc").value.trim();
+
+      if (!url) return showToast("Selecione uma foto ou informe um link.");
+
+      const { error } = await sb.from("igreja_midias").insert([{
+        tipo, titulo, url, descricao, publicado_por: currentMinistro.nome
+      }]);
+      if (error) return showToast("Erro: " + error.message);
+
+      await logMinistroAction(`Publicou destaque "${titulo}"`);
+      uploadedMediaDataUrl = "";
+      document.getElementById("media-file").value = "";
+      showEl("media-file-preview", false);
+      document.getElementById("media-title").value = "";
+      document.getElementById("media-url").value = "";
+      document.getElementById("media-desc").value = "";
+      await refreshAllData(false);
+      showToast("Destaque publicado.");
+    }
+
+    function renderAdminMediaList() {
+      const list = document.getElementById("admin-media-list");
+      list.innerHTML = mediaList.length
+        ? mediaList.map(m => `
+            <div class="py-3 flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3 min-w-0">
+                ${m.tipo === "foto" ? `<img src="${m.url}" class="w-16 h-12 object-cover border border-slate-700 shrink-0" />` : `<div class="w-16 h-12 bg-slate-900 border border-slate-700 flex items-center justify-center font-mono-tech text-[10px] shrink-0">VÍDEO</div>`}
+                <div class="truncate">
+                  <p class="text-xs font-bold text-white truncate">${m.titulo}</p>
+                  <p class="text-[11px] text-slate-400 truncate">${m.descricao || "Sem descrição"}</p>
+                </div>
+              </div>
+              <button onclick="deleteMedia('${m.id}')" class="px-3 py-1.5 border border-red-700/70 text-red-300 text-xs font-mono-tech shrink-0">Excluir</button>
+            </div>`).join("")
+        : `<p class="text-xs font-mono-tech text-slate-500 py-4">// nenhum destaque cadastrado</p>`;
+    }
+
+    async function deleteMedia(id) {
+      if (!isAuthenticated() || !confirm("Excluir este destaque?")) return;
+      await sb.from("igreja_midias").delete().eq("id", id);
+      await logMinistroAction("Excluiu um destaque");
+      await refreshAllData(false);
+      showToast("Removido.");
+    }
+
+    // =========================================================================
+    // ESCALA DA DANÇA (MÚLTIPLOS NOMES POR DIA + PERSISTÊNCIA SUPABASE)
+    // =========================================================================
+    function changeMonth(delta) {
+      currentViewDate = new Date(currentViewDate.getFullYear(), currentViewDate.getMonth() + delta, 1);
+      renderPublicEscala();
+      if (isAuthenticated()) renderAdminCalendar();
+    }
+
+    function toIsoDate(y, m, d) {
+      return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    }
+
+    function parseEscalaMinistros(str) {
+      if (!str) return [];
+      return str.split(/[,;/|\n]+/).map(s => s.trim()).filter(Boolean);
+    }
+
+    function renderPublicEscala() {
+      const y = currentViewDate.getFullYear();
+      const m = currentViewDate.getMonth();
+      const label = currentViewDate.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+      document.getElementById("month-label").textContent = label;
+
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const rows = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = toIsoDate(y, m, d);
+        const item = escalaMap[iso];
+        if (item && (item.ministros || item.vestes)) {
+          const wd = new Date(y, m, d).toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
+          rows.push({ d, wd, ...item });
+        }
+      }
+
+      const tbody = document.getElementById("escala-table-body");
+      tbody.innerHTML = rows.length
+        ? rows.map(r => {
+            const nomes = parseEscalaMinistros(r.ministros);
+            const nomesHtml = nomes.length
+              ? `<div class="flex flex-wrap gap-1.5">${nomes.map(n => `<span class="px-2 py-0.5 bg-slate-800/90 border border-slate-700 text-slate-100 text-xs">${n}</span>`).join("")}</div>`
+              : "—";
+            return `
+              <tr>
+                <td class="py-3.5 px-5 font-mono-tech font-bold text-white whitespace-nowrap">${String(r.d).padStart(2, "0")}/${String(m + 1).padStart(2, "0")} - <span class="capitalize">${r.wd}</span></td>
+                <td class="py-3.5 px-5 text-slate-200">${nomesHtml}</td>
+                <td class="py-3.5 px-5 text-slate-300">${r.vestes || "—"}</td>
+              </tr>`;
+          }).join("")
+        : `<tr><td colspan="3" class="py-8 text-center text-xs font-mono-tech text-slate-500">// nenhuma data escalada neste mês</td></tr>`;
+    }
+
+    function renderAdminCalendar() {
+      const y = currentViewDate.getFullYear();
+      const m = currentViewDate.getMonth();
+      document.getElementById("admin-month-label").textContent = currentViewDate.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const firstWd = new Date(y, m, 1).getDay();
+      const grid = document.getElementById("admin-calendar-grid");
+
+      let html = "";
+      for (let i = 0; i < firstWd; i++) html += `<div class="h-20 bg-slate-900/40 border border-slate-800/60"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = toIsoDate(y, m, d);
+        const item = escalaMap[iso];
+        const active = item && (item.ministros || item.vestes);
+        const countNomes = active ? parseEscalaMinistros(item.ministros).length : 0;
+        html += `
+          <button onclick="openEscalaModal('${iso}', ${d})" class="h-20 p-2 flex flex-col justify-between text-left border ${
+            active ? "bg-sky-950/60 border-sky-400" : "bg-slate-950 border-slate-800 hover:border-slate-600"
+          }">
+            <div class="w-full flex items-center justify-between">
+              <span class="text-xs font-mono-tech font-bold text-white">${d}</span>
+              ${countNomes > 1 ? `<span class="text-[10px] font-mono-tech px-1 bg-sky-500/20 text-sky-300">${countNomes}p</span>` : ""}
+            </div>
+            <span class="text-[10px] line-clamp-2 w-full text-slate-300 leading-tight">${active ? item.ministros : "livre"}</span>
+          </button>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function openEscalaModal(iso, day) {
+      if (!isAuthenticated()) return;
+      selectedEscalaIso = iso;
+      const item = escalaMap[iso] || {};
+      currentEscalaMinistros = parseEscalaMinistros(item.ministros);
+
+      document.getElementById("escala-modal-title").textContent = `Dia ${day} (${iso.split("-").reverse().join("/")})`;
+      document.getElementById("inp-escala-novo-ministro").value = "";
+      document.getElementById("inp-escala-vestes").value = item.vestes || "";
+      renderEscalaChips();
+      renderEscalaQuickNames();
+      showEl("modal-escala-day", true, "flex");
+    }
+
+    function renderEscalaChips() {
+      const box = document.getElementById("escala-ministros-chips");
+      box.innerHTML = currentEscalaMinistros.length
+        ? currentEscalaMinistros.map((nome, idx) => `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-sky-500/15 border border-sky-400/60 text-xs text-white">
+              ${nome}
+              <button type="button" onclick="removeEscalaMinistroChip(${idx})" class="text-sky-300 hover:text-red-300 font-mono-tech text-[11px]">✕</button>
+            </span>`).join("")
+        : `<span class="text-[11px] font-mono-tech text-slate-500">Nenhum ministro adicionado ainda.</span>`;
+    }
+
+    function renderEscalaQuickNames() {
+      const box = document.getElementById("escala-quick-names");
+      const allNames = new Set();
+      Object.values(escalaMap).forEach(row => {
+        parseEscalaMinistros(row.ministros).forEach(n => allNames.add(n));
+      });
+      const suggestions = Array.from(allNames).filter(n => !currentEscalaMinistros.includes(n)).slice(0, 10);
+      box.innerHTML = suggestions.length
+        ? suggestions.map(n => `
+            <button type="button" onclick="quickAddEscalaName('${n.replace(/'/g, "\\'")}')" class="px-2 py-0.5 bg-slate-900 border border-slate-700 hover:border-sky-400 text-[11px] text-slate-300">
+              + ${n}
+            </button>`).join("")
+        : "";
+    }
+
+    function quickAddEscalaName(nome) {
+      if (!currentEscalaMinistros.includes(nome)) {
+        currentEscalaMinistros.push(nome);
+        renderEscalaChips();
+        renderEscalaQuickNames();
+      }
+    }
+
+    function addEscalaMinistroChip() {
+      const inp = document.getElementById("inp-escala-novo-ministro");
+      const typed = inp.value.trim();
+      if (!typed) return;
+      parseEscalaMinistros(typed).forEach(nome => {
+        if (!currentEscalaMinistros.includes(nome)) currentEscalaMinistros.push(nome);
+      });
+      inp.value = "";
+      renderEscalaChips();
+      renderEscalaQuickNames();
+      inp.focus();
+    }
+
+    function removeEscalaMinistroChip(idx) {
+      currentEscalaMinistros.splice(idx, 1);
+      renderEscalaChips();
+      renderEscalaQuickNames();
+    }
+
+    function handleEscalaMinistroKey(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addEscalaMinistroChip();
+      }
+    }
+
+    function closeEscalaModal() {
+      showEl("modal-escala-day", false);
+      selectedEscalaIso = null;
+      currentEscalaMinistros = [];
+    }
+
+    async function saveEscalaDay(e) {
+      e.preventDefault();
+      if (!isAuthenticated() || !selectedEscalaIso) return;
+
+      // Se o usuário digitou um nome no campo e clicou direto em Guardar Escala sem clicar em + Add
+      const pendingText = document.getElementById("inp-escala-novo-ministro").value.trim();
+      if (pendingText) {
+        parseEscalaMinistros(pendingText).forEach(nome => {
+          if (!currentEscalaMinistros.includes(nome)) currentEscalaMinistros.push(nome);
+        });
+      }
+
+      const ministros = currentEscalaMinistros.join(", ");
+      const vestes = document.getElementById("inp-escala-vestes").value.trim();
+      if (!ministros && !vestes) return deleteEscalaDay();
+
+      const { error } = await sb.from("igreja_escala").upsert(
+        {
+          data_iso: selectedEscalaIso,
+          ministros,
+          vestes,
+          alterado_por: currentMinistro.nome,
+          atualizado_em: new Date().toISOString()
+        },
+        { onConflict: "data_iso" }
+      );
+
+      if (error) {
+        showToast("Erro ao guardar escala: " + error.message);
+        return;
+      }
+
+      await logMinistroAction(`Guardou escala do dia ${selectedEscalaIso}: ${ministros}`);
+      closeEscalaModal();
+      await refreshAllData(false);
+      showToast("Escala guardada com sucesso.");
+    }
+
+    async function deleteEscalaDay() {
+      if (!isAuthenticated() || !selectedEscalaIso) return;
+      const { error } = await sb.from("igreja_escala").delete().eq("data_iso", selectedEscalaIso);
+      if (error) return showToast("Erro: " + error.message);
+      await logMinistroAction(`Removeu escala do dia ${selectedEscalaIso}`);
+      closeEscalaModal();
+      await refreshAllData(false);
+      showToast("Dia removido da escala.");
+    }
+
+    // =========================================================================
+    // RIFAS (PÚBLICA + ADMIN + MÚLTIPLOS NÚMEROS POR PESSOA)
+    // =========================================================================
+    function getActiveRifa() {
+      if (!rifas.length) return null;
+      if (!rifas.some(r => r.id === activeRifaId)) activeRifaId = rifas[0].id;
+      return rifas.find(r => r.id === activeRifaId);
+    }
+
+    function renderPublicRifas() {
+      const tabs = document.getElementById("rifas-tabs");
+      const rifa = getActiveRifa();
+
+      if (!rifa) {
+        tabs.innerHTML = "";
+        showEl("active-rifa-panel", false);
+        showEl("empty-rifas", true, "block");
+        return;
+      }
+
+      showEl("empty-rifas", false);
+      showEl("active-rifa-panel", true, "flex");
+
+      tabs.innerHTML = rifas.map(r => `
+        <button onclick="selectRifaTab('${r.id}')" class="shrink-0 px-4 py-2 text-xs font-medium border ${
+          r.id === rifa.id ? "bg-slate-800 text-destaque border-destaque" : "bg-slate-950 text-slate-400 border-slate-800"
+        }">${r.titulo}</button>`).join("");
+
+      document.getElementById("rifa-title").textContent = rifa.titulo;
+      document.getElementById("rifa-causa-text").textContent = rifa.causa_nobre || "";
+      document.getElementById("rifa-price-tag").textContent = formatBRL(rifa.valor_numero);
+
+      const prizeImg = document.getElementById("rifa-prize-img");
+      if (rifa.foto_premio) {
+        prizeImg.src = rifa.foto_premio;
+        prizeImg.style.display = "block";
+      } else {
+        prizeImg.style.display = "none";
+      }
+
+      const numsDaRifa = rifaNumeros.filter(n => n.rifa_id === rifa.id);
+      const mapNums = {};
+      numsDaRifa.forEach(n => { mapNums[n.numero] = n; });
+      const livres = rifa.qtd_numeros - numsDaRifa.length;
+      document.getElementById("rifa-stats-tag").textContent = `${livres} / ${rifa.qtd_numeros}`;
+
+      let html = "";
+      for (let i = 1; i <= rifa.qtd_numeros; i++) {
+        const taken = Boolean(mapNums[i]);
+        const label = formatNumLabel(i, rifa.qtd_numeros);
+        html += taken
+          ? `<div class="h-10 font-mono-tech text-xs flex items-center justify-center bg-slate-900/90 border border-slate-700 text-slate-500 line-through">${label}</div>`
+          : `<div class="h-10 font-mono-tech font-bold text-xs flex items-center justify-center bg-slate-200 text-slate-950 border border-white">${label}</div>`;
+      }
+      document.getElementById("visitor-numbers-grid").innerHTML = html;
+    }
+
+    function renderAdminRifas() {
+      const tabs = document.getElementById("admin-rifas-tabs");
+      const rifa = getActiveRifa();
+
+      if (!rifa) {
+        tabs.innerHTML = `<span class="text-xs font-mono-tech text-slate-500">Nenhuma rifa criada.</span>`;
+        showEl("admin-rifa-panel", false);
+        return;
+      }
+
+      showEl("admin-rifa-panel", true, "flex");
+      tabs.innerHTML = rifas.map(r => `
+        <button onclick="selectRifaTab('${r.id}')" class="shrink-0 px-3.5 py-2 text-xs font-mono-tech border ${
+          r.id === rifa.id ? "bg-white text-slate-950 border-white font-bold" : "bg-slate-950 text-slate-300 border-slate-700"
+        }">${r.titulo}</button>`).join("");
+
+      const numsDaRifa = rifaNumeros.filter(n => n.rifa_id === rifa.id);
+      const mapNums = {};
+      numsDaRifa.forEach(n => { mapNums[n.numero] = n; });
+
+      document.getElementById("admin-rifa-title").textContent = rifa.titulo;
+      document.getElementById("admin-rifa-meta").textContent = `${formatBRL(rifa.valor_numero)} por número • ${rifa.qtd_numeros - numsDaRifa.length} livres de ${rifa.qtd_numeros}`;
+
+      let html = "";
+      for (let i = 1; i <= rifa.qtd_numeros; i++) {
+        const info = mapNums[i];
+        const label = formatNumLabel(i, rifa.qtd_numeros);
+        const picked = multiSelectMode && multiSelectedNums.has(i);
+        let cls = "bg-blue-700 text-white";
+        if (info) cls = info.pago ? "bg-emerald-700 text-white" : "bg-amber-600 text-white";
+        else if (picked) cls = "bg-destaque text-slate-950 ring-2 ring-white";
+
+        html += `<button onclick="handleMinistroNumClick(${i})" title="${info ? `${info.comprador_nome} (${info.pago ? 'Pago' : 'Não Pago'})` : 'Livre'}" class="h-10 font-mono-tech font-bold text-xs border border-slate-800 ${cls}">${label}</button>`;
+      }
+      document.getElementById("admin-numbers-grid").innerHTML = html;
+      updateMultiBar();
+    }
+
+    function selectRifaTab(id) {
+      activeRifaId = id;
+      multiSelectMode = false;
+      multiSelectedNums.clear();
+      renderPublicRifas();
+      if (isAuthenticated()) renderAdminRifas();
+    }
+
+    async function handlePrizeFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const { dataUrl } = await fileToCompressedDataUrl(file, 800, 0.75);
+      uploadedPrizeDataUrl = dataUrl;
+      showToast("Foto do prêmio anexada.");
+    }
+
+    function openNewRifaModal() {
+      if (!isAuthenticated()) return;
+      uploadedPrizeDataUrl = "";
+      document.getElementById("new-rifa-foto-file").value = "";
+      showEl("modal-new-rifa", true, "flex");
+    }
+
+    function closeNewRifaModal() {
+      showEl("modal-new-rifa", false);
+    }
+
+    async function submitNewRifa(e) {
+      e.preventDefault();
+      if (!isAuthenticated()) return;
+      const titulo = document.getElementById("new-rifa-name").value.trim();
+      const causa_nobre = document.getElementById("new-rifa-causa").value.trim();
+      const foto_premio = uploadedPrizeDataUrl || document.getElementById("new-rifa-foto").value.trim();
+      const valor_numero = parseFloat(document.getElementById("new-rifa-price").value);
+      const qtd_numeros = Math.min(170, Math.max(1, parseInt(document.getElementById("new-rifa-qty").value, 10) || 50));
+
+      const { data, error } = await sb.from("rifas").insert([{
+        titulo, causa_nobre, foto_premio, valor_numero, qtd_numeros, alterado_por: currentMinistro.nome
+      }]).select().single();
+
+      if (error) return showToast("Erro ao criar rifa.");
+      activeRifaId = data.id;
+      uploadedPrizeDataUrl = "";
+      await logMinistroAction(`Criou a rifa "${titulo}"`);
+      closeNewRifaModal();
+      await refreshAllData(false);
+      showToast("Rifa criada.");
+    }
+
+    async function deleteCurrentRifa() {
+      const rifa = getActiveRifa();
+      if (!isAuthenticated() || !rifa || !confirm(`Excluir "${rifa.titulo}"?`)) return;
+      await sb.from("rifas").delete().eq("id", rifa.id);
+      await logMinistroAction(`Excluiu a rifa "${rifa.titulo}"`);
+      activeRifaId = null;
+      await refreshAllData(false);
+      showToast("Rifa excluída.");
+    }
+
+    function toggleMultiSelectMode() {
+      if (!isAuthenticated()) return;
+      multiSelectMode = !multiSelectMode;
+      multiSelectedNums.clear();
+      renderAdminRifas();
+    }
+
+    function updateMultiBar() {
+      const rifa = getActiveRifa();
+      if (isAuthenticated() && multiSelectMode && multiSelectedNums.size > 0 && rifa) {
+        document.getElementById("multi-bar-count").textContent = `${multiSelectedNums.size} selecionados`;
+        document.getElementById("multi-bar-total").textContent = `Total: ${formatBRL(multiSelectedNums.size * rifa.valor_numero)}`;
+        showEl("multi-action-bar", true, "flex");
+      } else {
+        showEl("multi-action-bar", false);
+      }
+    }
+
+    function handleMinistroNumClick(num) {
+      if (!isAuthenticated()) return;
+      const rifa = getActiveRifa();
+      if (!rifa) return;
+
+      if (multiSelectMode) {
+        const exists = rifaNumeros.find(n => n.rifa_id === rifa.id && n.numero === num);
+        if (exists) return showToast(`Reservado para ${exists.comprador_nome}`);
+        if (multiSelectedNums.has(num)) multiSelectedNums.delete(num);
+        else multiSelectedNums.add(num);
+        renderAdminRifas();
+        return;
+      }
+
+      selectedNum = num;
+      const info = rifaNumeros.find(n => n.rifa_id === rifa.id && n.numero === num);
+      document.getElementById("m-num-badge").textContent = formatNumLabel(num, rifa.qtd_numeros);
+      document.getElementById("m-buyer-input").value = info ? info.comprador_nome : "";
+      document.getElementById("m-extra-nums-input").value = "";
+      document.getElementById("m-num-status").textContent = info ? (info.pago ? "Pago" : "Não Pago") : "Livre";
+      document.getElementById("m-num-audit").textContent = info?.alterado_por ? `por: ${info.alterado_por}` : "";
+
+      // Mostra outros números que essa mesma pessoa já possui nesta rifa
+      const otherBox = document.getElementById("m-person-other-nums");
+      if (info && info.comprador_nome) {
+        const samePerson = rifaNumeros
+          .filter(n => n.rifa_id === rifa.id && n.comprador_nome.trim().toLowerCase() === info.comprador_nome.trim().toLowerCase())
+          .sort((a, b) => a.numero - b.numero);
+        if (samePerson.length > 1) {
+          const labels = samePerson.map(n => `${formatNumLabel(n.numero, rifa.qtd_numeros)} (${n.pago ? "Pago" : "Pend."})`).join(", ");
+          otherBox.textContent = `Números de ${info.comprador_nome}: ${labels}`;
+          otherBox.style.display = "block";
+        } else {
+          otherBox.style.display = "none";
+        }
+      } else {
+        otherBox.style.display = "none";
+      }
+
+      showEl("m-btn-free", Boolean(info), "block");
+      showEl("modal-num", true, "flex");
+    }
+
+    function closeNumModal() {
+      showEl("modal-num", false);
+      selectedNum = null;
+    }
+
+    async function saveNumber(pago) {
+      if (!isAuthenticated() || selectedNum === null) return;
+      const nome = document.getElementById("m-buyer-input").value.trim();
+      if (!nome) return showToast("Informe o nome do comprador.");
+      const rifa = getActiveRifa();
+      const extraRaw = document.getElementById("m-extra-nums-input").value.trim();
+      const extraNums = parseNumbersExpression(extraRaw, rifa.qtd_numeros);
+
+      const allTargetNums = Array.from(new Set([selectedNum, ...extraNums])).sort((a, b) => a - b);
+      const now = new Date().toISOString();
+
+      for (const n of allTargetNums) {
+        const existing = rifaNumeros.find(item => item.rifa_id === rifa.id && item.numero === n);
+        if (existing) {
+          await sb.from("rifa_numeros").update({
+            comprador_nome: nome, pago, data_pagamento: pago ? now : null, alterado_por: currentMinistro.nome
+          }).eq("id", existing.id);
+        } else {
+          await sb.from("rifa_numeros").insert([{
+            rifa_id: rifa.id, numero: n, comprador_nome: nome, pago,
+            data_reserva: now, data_pagamento: pago ? now : null, alterado_por: currentMinistro.nome
+          }]);
+        }
+      }
+
+      await logMinistroAction(`Nº ${allTargetNums.join(", ")} (${nome}) -> ${pago ? "PAGO" : "NÃO PAGO"}`);
+      closeNumModal();
+      await refreshAllData(false);
+      showToast(allTargetNums.length > 1 ? `${allTargetNums.length} números salvos para ${nome}.` : "Salvo.");
+    }
+
+    async function clearNumber() {
+      if (!isAuthenticated() || selectedNum === null) return;
+      const rifa = getActiveRifa();
+      const existing = rifaNumeros.find(n => n.rifa_id === rifa.id && n.numero === selectedNum);
+      if (!existing) return;
+      await sb.from("rifa_numeros").delete().eq("id", existing.id);
+      await logMinistroAction(`Liberou nº ${selectedNum}`);
+      closeNumModal();
+      await refreshAllData(false);
+      showToast("Liberado.");
+    }
+
+    // MODAL DEDICADO PARA VÁRIOS NÚMEROS POR PESSOA
+    function openBulkAssignModal() {
+      if (!isAuthenticated()) return;
+      document.getElementById("bulk-buyer-input").value = "";
+      document.getElementById("bulk-nums-input").value = "";
+      document.getElementById("bulk-preview-info").textContent = "";
+      showEl("modal-bulk-assign", true, "flex");
+    }
+
+    function closeBulkAssignModal() {
+      showEl("modal-bulk-assign", false);
+    }
+
+    function updateBulkPreview() {
+      const rifa = getActiveRifa();
+      if (!rifa) return;
+      const nums = parseNumbersExpression(document.getElementById("bulk-nums-input").value, rifa.qtd_numeros);
+      const infoEl = document.getElementById("bulk-preview-info");
+      if (!nums.length) {
+        infoEl.textContent = "";
+        return;
+      }
+      const ocupados = nums.filter(n => rifaNumeros.some(item => item.rifa_id === rifa.id && item.numero === n));
+      infoEl.textContent = `${nums.length} número(s) (${formatBRL(nums.length * rifa.valor_numero)})${ocupados.length ? ` • Atenção: ${ocupados.join(", ")} já possuem dono e serão atualizados` : ""}`;
+    }
+
+    async function submitBulkAssign(pago) {
+      if (!isAuthenticated()) return;
+      const rifa = getActiveRifa();
+      if (!rifa) return;
+      const nome = document.getElementById("bulk-buyer-input").value.trim();
+      const nums = parseNumbersExpression(document.getElementById("bulk-nums-input").value, rifa.qtd_numeros);
+      if (!nome) return showToast("Informe o nome do comprador.");
+      if (!nums.length) return showToast("Digite pelo menos 1 número válido.");
+
+      const now = new Date().toISOString();
+      for (const n of nums) {
+        const existing = rifaNumeros.find(item => item.rifa_id === rifa.id && item.numero === n);
+        if (existing) {
+          await sb.from("rifa_numeros").update({
+            comprador_nome: nome, pago, data_pagamento: pago ? now : null, alterado_por: currentMinistro.nome
+          }).eq("id", existing.id);
+        } else {
+          await sb.from("rifa_numeros").insert([{
+            rifa_id: rifa.id, numero: n, comprador_nome: nome, pago,
+            data_reserva: now, data_pagamento: pago ? now : null, alterado_por: currentMinistro.nome
+          }]);
+        }
+      }
+
+      await logMinistroAction(`Atribuiu ${nums.length} números (${nums.join(", ")}) para ${nome}`);
+      closeBulkAssignModal();
+      await refreshAllData(false);
+      showToast(`${nums.length} números salvos para ${nome}.`);
+    }
+
+    function openMultiModal() {
+      if (!isAuthenticated()) return;
+      document.getElementById("mm-title").textContent = `${multiSelectedNums.size} Selecionados`;
+      document.getElementById("mm-buyer-input").value = "";
+      showEl("modal-multi", true, "flex");
+    }
+
+    function closeMultiModal() {
+      showEl("modal-multi", false);
+    }
+
+    async function saveMultiNumbers(pago) {
+      if (!isAuthenticated() || !multiSelectedNums.size) return;
+      const nome = document.getElementById("mm-buyer-input").value.trim();
+      if (!nome) return showToast("Informe o nome do comprador.");
+      const rifa = getActiveRifa();
+      const now = new Date().toISOString();
+      const nums = Array.from(multiSelectedNums).sort((a, b) => a - b);
+
+      await sb.from("rifa_numeros").insert(nums.map(n => ({
+        rifa_id: rifa.id, numero: n, comprador_nome: nome, pago,
+        data_reserva: now, data_pagamento: pago ? now : null, alterado_por: currentMinistro.nome
+      })));
+
+      await logMinistroAction(`Marcou ${nums.length} números (${nums.join(", ")}) para ${nome}`);
+      closeMultiModal();
+      multiSelectMode = false;
+      multiSelectedNums.clear();
+      await refreshAllData(false);
+      showToast("Salvo.");
+    }
+
+    // FINANCEIRO AGRUPADO POR PESSOA
+    function openInadimplentesModal() {
+      if (!isAuthenticated()) return;
+      const rifa = getActiveRifa();
+      if (!rifa) return;
+      const nums = rifaNumeros.filter(n => n.rifa_id === rifa.id);
+      let arr = 0, pend = 0;
+      const groupedPending = {};
+
+      nums.forEach(n => {
+        if (n.pago) {
+          arr += Number(rifa.valor_numero);
+        } else {
+          pend += Number(rifa.valor_numero);
+          const key = n.comprador_nome.trim();
+          if (!groupedPending[key]) groupedPending[key] = [];
+          groupedPending[key].push(n);
+        }
+      });
+
+      document.getElementById("fin-arrecadado").textContent = formatBRL(arr);
+      document.getElementById("fin-pendente").textContent = formatBRL(pend);
+
+      const entries = Object.entries(groupedPending);
+      document.getElementById("fin-list").innerHTML = entries.length
+        ? entries.map(([buyer, items]) => {
+            items.sort((a, b) => a.numero - b.numero);
+            const labels = items.map(i => formatNumLabel(i.numero, rifa.qtd_numeros)).join(", ");
+            const totalDevido = formatBRL(items.length * Number(rifa.valor_numero));
+            const ids = items.map(i => i.id).join(",");
+            return `
+              <div class="p-3 bg-slate-900 border border-slate-800 flex justify-between items-center gap-3 text-xs">
+                <div class="min-w-0">
+                  <p class="font-bold text-white truncate">${buyer} <span class="text-amber-300 font-mono-tech">(${totalDevido})</span></p>
+                  <p class="font-mono-tech text-[11px] text-slate-400 mt-0.5">Números: ${labels}</p>
+                </div>
+                <button onclick="markPaidGroup('${ids}')" class="px-3 py-1.5 bg-emerald-600 text-white font-mono-tech shrink-0">Quitar Tudo</button>
+              </div>`;
+          }).join("")
+        : `<p class="text-xs font-mono-tech text-slate-500 text-center py-4">// sem pendências</p>`;
+      showEl("modal-financeiro", true, "flex");
+    }
+
+    function closeInadimplentesModal() {
+      showEl("modal-financeiro", false);
+    }
+
+    async function markPaidGroup(idsCsv) {
+      if (!isAuthenticated()) return;
+      const ids = idsCsv.split(",").filter(Boolean);
+      const now = new Date().toISOString();
+      await sb.from("rifa_numeros").update({ pago: true, data_pagamento: now, alterado_por: currentMinistro.nome }).in("id", ids);
+      await refreshAllData(false);
+      openInadimplentesModal();
+      showToast("Pagamento confirmado.");
+    }
+
+    // FAÇA PARTE
+    function formatWhatsLink(phone) {
+      const digits = phone.replace(/\D/g, "");
+      const withCountry = digits.startsWith("55") ? digits : `55${digits}`;
+      return `https://wa.me/${withCountry}`;
+    }
+
+    function renderPublicContatos() {
+      const list = document.getElementById("public-contatos-list");
+      list.innerHTML = contatosList.length
+        ? contatosList.map(c => `
+            <div class="card-dark px-5 py-3.5 flex items-center justify-between gap-4">
+              <span class="text-sm sm:text-base font-semibold text-white">${c.nome}</span>
+              <a href="${formatWhatsLink(c.whatsapp)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 border border-emerald-500/50 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-xs font-mono-tech shrink-0 transition">
+                WhatsApp ${c.whatsapp}
+              </a>
+            </div>`).join("")
+        : `<div class="card-dark p-6 text-center text-xs font-mono-tech text-slate-400">// nenhum contato cadastrado ainda</div>`;
+
+      const note = (siteConfig.facaparte_note || "").trim();
+      if (note) {
+        document.getElementById("public-facaparte-note").textContent = note;
+        showEl("public-facaparte-note-wrap", true, "block");
+      } else {
+        showEl("public-facaparte-note-wrap", false);
+      }
+    }
+
+    function renderAdminContatos() {
+      const list = document.getElementById("admin-contatos-list");
+      list.innerHTML = contatosList.length
+        ? contatosList.map(c => `
+            <div class="p-3 bg-slate-900 border border-slate-800 flex items-center justify-between gap-3 text-xs">
+              <div>
+                <span class="font-bold text-white">${c.nome}</span>
+                <span class="font-mono-tech text-emerald-400 ml-3">${c.whatsapp}</span>
+              </div>
+              <button onclick="deleteContato('${c.id}')" class="text-red-400 font-mono-tech">Remover</button>
+            </div>`).join("")
+        : `<p class="text-xs font-mono-tech text-slate-500">// nenhum contato adicionado</p>`;
+    }
+
+    async function addContato(e) {
+      e.preventDefault();
+      if (!isAuthenticated()) return;
+      const nome = document.getElementById("new-contato-nome").value.trim();
+      const whatsapp = document.getElementById("new-contato-whats").value.trim();
+      const { error } = await sb.from("igreja_contatos").insert([{ nome, whatsapp }]);
+      if (error) return showToast("Erro: " + error.message);
+      await logMinistroAction(`Adicionou contato "${nome}"`);
+      document.getElementById("new-contato-nome").value = "";
+      document.getElementById("new-contato-whats").value = "";
+      await refreshAllData(false);
+      showToast("Contato adicionado.");
+    }
+
+    async function deleteContato(id) {
+      if (!isAuthenticated() || !confirm("Remover este contato?")) return;
+      await sb.from("igreja_contatos").delete().eq("id", id);
+      await logMinistroAction("Removeu contato de Faça Parte");
+      await refreshAllData(false);
+      showToast("Removido.");
+    }
+
+    async function saveFacaParteNote(e) {
+      e.preventDefault();
+      if (!isAuthenticated()) return;
+      const val = document.getElementById("cfg-facaparte-note").value.trim();
+      await sb.from("igreja_config").upsert([{
+        chave: "facaparte_note", valor: val, alterado_por: currentMinistro.nome, atualizado_em: new Date().toISOString()
+      }]);
+      await refreshAllData(false);
+      showToast("Recado atualizado.");
+    }
+
+    // LAYOUT & PALETA
+    async function handleBgUploadAndPalette(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const { dataUrl, imgElement } = await fileToCompressedDataUrl(file, 1280, 0.74);
+      uploadedBgDataUrl = dataUrl;
+
+      const { primaryHex, accentHex } = extractPaletteFromImage(imgElement);
+      document.getElementById("cfg-color-primary").value = primaryHex;
+      document.getElementById("cfg-color-accent").value = accentHex;
+      document.getElementById("swatch-primary").style.backgroundColor = primaryHex;
+      document.getElementById("swatch-accent").style.backgroundColor = accentHex;
+      showEl("extracted-palette-preview", true, "flex");
+
+      document.body.style.backgroundImage = `url("${dataUrl}")`;
+      document.documentElement.style.setProperty("--cor-primaria", primaryHex);
+      document.documentElement.style.setProperty("--cor-destaque", accentHex);
+      showToast("Foto carregada e paleta ajustada automaticamente!");
+    }
+
+    async function saveSiteLayout(e) {
+      e.preventDefault();
+      if (!isAuthenticated()) return;
+      const entries = [
+        ["church_name", document.getElementById("cfg-church-name").value.trim()],
+        ["church_sub", document.getElementById("cfg-church-sub").value.trim()],
+        ["church_history", document.getElementById("cfg-church-history").value.trim()],
+        ["color_primary", document.getElementById("cfg-color-primary").value],
+        ["color_accent", document.getElementById("cfg-color-accent").value]
+      ];
+      if (uploadedBgDataUrl) {
+        entries.push(["bg_url", uploadedBgDataUrl]);
+      }
+
+      await sb.from("igreja_config").upsert(entries.map(([chave, valor]) => ({
+        chave, valor, alterado_por: currentMinistro.nome, atualizado_em: new Date().toISOString()
+      })));
+      uploadedBgDataUrl = "";
+      document.getElementById("cfg-bg-file").value = "";
+      await logMinistroAction("Atualizou fundo, paleta e textos do site");
+      await refreshAllData(false);
+      showToast("Layout e paleta salvos.");
+    }
+
+    // MINISTROS & TROCA DE SENHA
+    async function changeOwnPassword(e) {
+      e.preventDefault();
+      if (!isAuthenticated()) return;
+      const p1 = document.getElementById("own-new-pass").value.trim();
+      const p2 = document.getElementById("own-confirm-pass").value.trim();
+      if (p1 !== p2) return showToast("As senhas não coincidem.");
+
+      const { error } = await sb.from("igreja_ministros").update({ senha: p1 }).eq("id", currentMinistro.id);
+      if (error) return showToast("Erro ao alterar senha: " + error.message);
+
+      await logMinistroAction("Alterou a própria senha");
+      document.getElementById("own-new-pass").value = "";
+      document.getElementById("own-confirm-pass").value = "";
+      await refreshAllData(false);
+      showToast("Senha atualizada com sucesso.");
+    }
+
+    function renderAdminMinistros() {
+      if (isMasterAdmin()) {
+        document.getElementById("ministros-list").innerHTML = ministrosList.map(m => `
+          <div class="flex items-center justify-between p-3 bg-slate-900 border border-slate-800 text-xs">
+            <div>
+              <p class="font-bold text-white">${m.nome} <span class="font-mono-tech text-slate-400">(@${m.usuario})</span></p>
+              <p class="font-mono-tech text-[11px] text-slate-500">senha: ${m.senha}</p>
+            </div>
+            ${m.usuario !== "admin" ? `<button onclick="deleteMinistro('${m.id}')" class="text-red-400 font-mono-tech">Remover</button>` : ""}
+          </div>`).join("");
+      }
+
+      document.getElementById("audit-logs-list").innerHTML = auditLogs.length
+        ? auditLogs.map(l => {
+            const dt = new Date(l.criado_em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+            return `<div class="p-2.5 bg-slate-900/70 border-l-2 border-emerald-400 text-xs font-mono-tech"><strong class="text-white">${l.ministro_nome}</strong> — ${l.acao} <span class="text-slate-500">(${dt})</span></div>`;
+          }).join("")
+        : `<p class="text-xs font-mono-tech text-slate-500">// sem logs</p>`;
+    }
+
+    async function createMinistroUser(e) {
+      e.preventDefault();
+      if (!isMasterAdmin()) return;
+      const nome = document.getElementById("new-min-nome").value.trim();
+      const usuario = document.getElementById("new-min-user").value.trim().toLowerCase();
+      const senha = document.getElementById("new-min-pass").value.trim();
+      const { error } = await sb.from("igreja_ministros").insert([{ nome, usuario, senha }]);
+      if (error) return showToast("Erro: " + error.message);
+      await logMinistroAction(`Cadastrou ministro ${nome} (@${usuario})`);
+      document.getElementById("new-min-nome").value = "";
+      document.getElementById("new-min-user").value = "";
+      document.getElementById("new-min-pass").value = "";
+      await refreshAllData(false);
+      showToast("Ministro cadastrado.");
+    }
+
+    async function deleteMinistro(id) {
+      if (!isMasterAdmin() || !confirm("Remover este ministro?")) return;
+      await sb.from("igreja_ministros").delete().eq("id", id);
+      await refreshAllData(false);
+    }
+  </script>
+</body>
+</html>
