@@ -802,7 +802,7 @@ function showToast(msg) {
       const url = new URL(window.location.href);
       url.searchParams.set("_v", Date.now());
       window.location.replace(url.toString());
-    }
+}
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.style.display = "block";
