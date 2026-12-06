@@ -557,47 +557,46 @@
           </div>
         </div>
 
-        <!-- CAMPOS DIACONATO (4 POSTOS COM MÚLTIPLOS NOMES CADA) -->
+        <!-- CAMPOS DIACONATO (CADA POSTO SALVA E EXIBE SEUS PRÓPRIOS NOMES ABAIXO DO CAMPO) -->
         <div id="escala-fields-diaconato" style="display:none;" class="flex flex-col gap-3.5">
           <div class="bg-slate-900/60 border border-slate-800 p-3">
             <label class="block font-mono-tech text-[10px] uppercase text-sky-300 mb-1.5">Organização</label>
-            <div id="diac-chips-organizacao" class="flex flex-wrap gap-1.5 mb-2 min-h-[24px]"></div>
             <div class="flex gap-2">
               <input id="inp-diac-organizacao" type="text" onkeydown="handleDiacKey(event, 'organizacao')" placeholder="Nome(s) para Organização" class="flex-1 px-3 py-1.5 bg-slate-950 border border-slate-700 text-xs text-white" />
               <button type="button" onclick="addDiacChip('organizacao')" class="px-3 py-1.5 bg-sky-500/20 border border-sky-400 text-sky-300 text-xs font-mono-tech font-bold">+ Add</button>
             </div>
+            <div id="diac-chips-organizacao" class="flex flex-wrap gap-1.5 mt-2 min-h-[22px]"></div>
+            <div id="diac-quick-organizacao" class="flex flex-wrap gap-1 mt-1.5"></div>
           </div>
 
           <div class="bg-slate-900/60 border border-slate-800 p-3">
             <label class="block font-mono-tech text-[10px] uppercase text-sky-300 mb-1.5">Recepção</label>
-            <div id="diac-chips-recepcao" class="flex flex-wrap gap-1.5 mb-2 min-h-[24px]"></div>
             <div class="flex gap-2">
               <input id="inp-diac-recepcao" type="text" onkeydown="handleDiacKey(event, 'recepcao')" placeholder="Nome(s) para Recepção" class="flex-1 px-3 py-1.5 bg-slate-950 border border-slate-700 text-xs text-white" />
               <button type="button" onclick="addDiacChip('recepcao')" class="px-3 py-1.5 bg-sky-500/20 border border-sky-400 text-sky-300 text-xs font-mono-tech font-bold">+ Add</button>
             </div>
+            <div id="diac-chips-recepcao" class="flex flex-wrap gap-1.5 mt-2 min-h-[22px]"></div>
+            <div id="diac-quick-recepcao" class="flex flex-wrap gap-1 mt-1.5"></div>
           </div>
 
           <div class="bg-slate-900/60 border border-slate-800 p-3">
             <label class="block font-mono-tech text-[10px] uppercase text-sky-300 mb-1.5">Apoio Frente</label>
-            <div id="diac-chips-apoio_frente" class="flex flex-wrap gap-1.5 mb-2 min-h-[24px]"></div>
             <div class="flex gap-2">
               <input id="inp-diac-apoio_frente" type="text" onkeydown="handleDiacKey(event, 'apoio_frente')" placeholder="Nome(s) para Apoio Frente" class="flex-1 px-3 py-1.5 bg-slate-950 border border-slate-700 text-xs text-white" />
               <button type="button" onclick="addDiacChip('apoio_frente')" class="px-3 py-1.5 bg-sky-500/20 border border-sky-400 text-sky-300 text-xs font-mono-tech font-bold">+ Add</button>
             </div>
+            <div id="diac-chips-apoio_frente" class="flex flex-wrap gap-1.5 mt-2 min-h-[22px]"></div>
+            <div id="diac-quick-apoio_frente" class="flex flex-wrap gap-1 mt-1.5"></div>
           </div>
 
           <div class="bg-slate-900/60 border border-slate-800 p-3">
             <label class="block font-mono-tech text-[10px] uppercase text-sky-300 mb-1.5">Mesa</label>
-            <div id="diac-chips-mesa" class="flex flex-wrap gap-1.5 mb-2 min-h-[24px]"></div>
             <div class="flex gap-2">
               <input id="inp-diac-mesa" type="text" onkeydown="handleDiacKey(event, 'mesa')" placeholder="Nome(s) para Mesa" class="flex-1 px-3 py-1.5 bg-slate-950 border border-slate-700 text-xs text-white" />
               <button type="button" onclick="addDiacChip('mesa')" class="px-3 py-1.5 bg-sky-500/20 border border-sky-400 text-sky-300 text-xs font-mono-tech font-bold">+ Add</button>
             </div>
-          </div>
-
-          <div id="diac-quick-names-wrap" class="pt-1">
-            <p class="font-mono-tech text-[10px] text-slate-400 mb-1">Nomes usados anteriormente (clique no posto desejado):</p>
-            <div id="diac-quick-names" class="flex flex-wrap gap-1"></div>
+            <div id="diac-chips-mesa" class="flex flex-wrap gap-1.5 mt-2 min-h-[22px]"></div>
+            <div id="diac-quick-mesa" class="flex flex-wrap gap-1 mt-1.5"></div>
           </div>
         </div>
 
@@ -1621,12 +1620,14 @@ function showToast(msg) {
       });
       inp.value = "";
       renderDiacChips(roleKey);
+      renderDiacQuickNames();
       inp.focus();
     }
 
     function removeDiacChip(roleKey, idx) {
       currentDiaconatoRoles[roleKey].splice(idx, 1);
       renderDiacChips(roleKey);
+      renderDiacQuickNames();
     }
 
     function handleDiacKey(e, roleKey) {
@@ -1637,29 +1638,24 @@ function showToast(msg) {
     }
 
     function renderDiacQuickNames() {
-      const wrap = document.getElementById("diac-quick-names-wrap");
-      const box = document.getElementById("diac-quick-names");
       const mapDiac = escalaMap.diaconato || {};
-      const allNames = new Set();
-      Object.values(mapDiac).forEach(row => {
-        const dObj = row.diaconato || {};
-        DIACONATO_ROLES.forEach(r => (dObj[r.key] || []).forEach(n => allNames.add(n)));
+      DIACONATO_ROLES.forEach(r => {
+        const box = document.getElementById(`diac-quick-${r.key}`);
+        if (!box) return;
+        const roleNames = new Set();
+        Object.values(mapDiac).forEach(row => {
+          const dObj = row.diaconato || {};
+          (dObj[r.key] || []).forEach(n => roleNames.add(n));
+        });
+        const currentList = currentDiaconatoRoles[r.key] || [];
+        const suggestions = Array.from(roleNames).filter(n => !currentList.includes(n)).slice(0, 8);
+        box.innerHTML = suggestions.length
+          ? suggestions.map(n => `
+              <button type="button" onclick="quickAssignDiac('${r.key}','${n.replace(/'/g, "\\'")}')" class="px-2 py-0.5 bg-slate-900 border border-slate-700 hover:border-sky-400 text-[10px] text-slate-300">
+                + ${n}
+              </button>`).join("")
+          : "";
       });
-      const names = Array.from(allNames).slice(0, 12);
-      if (!names.length) {
-        wrap.style.display = "none";
-        return;
-      }
-      wrap.style.display = "block";
-      box.innerHTML = names.map(n => `
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-900 border border-slate-700 text-[11px] text-slate-300">
-          <span>${n}:</span>
-          <button type="button" onclick="quickAssignDiac('organizacao','${n.replace(/'/g, "\\'")}')" class="text-sky-300 hover:underline">Org</button>
-          <button type="button" onclick="quickAssignDiac('recepcao','${n.replace(/'/g, "\\'")}')" class="text-sky-300 hover:underline">Rec</button>
-          <button type="button" onclick="quickAssignDiac('apoio_frente','${n.replace(/'/g, "\\'")}')" class="text-sky-300 hover:underline">Apoio</button>
-          <button type="button" onclick="quickAssignDiac('mesa','${n.replace(/'/g, "\\'")}')" class="text-sky-300 hover:underline">Mesa</button>
-        </span>
-      `).join("");
     }
 
     function quickAssignDiac(roleKey, nome) {
