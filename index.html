@@ -4,10 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SANTUÁRIO DA FÉ — Portal Institucional</title>
-  <link rel="icon" type="image/png" href="logo.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="logo.png" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Santuário da Fé" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -58,12 +54,6 @@
 
     <!-- CABEÇALHO PÚBLICO -->
     <header id="public-header" class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/90">
-      <!-- BOTÃO ATUALIZAR PÁGINA -->
-          <button onclick="refreshAllData(true)" title="Atualizar página" class="w-9 h-9 border border-slate-800 hover:border-slate-600 bg-slate-900/80 flex items-center justify-center text-slate-300 hover:text-white shrink-0 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
-            </svg>
-          </button>
       <div class="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
         <button onclick="switchPublicTab('inicio')" class="flex items-center gap-3 text-left min-w-0">
           <span id="nav-church-name" class="text-sm sm:text-base font-extrabold tracking-wider uppercase text-white truncate">
@@ -668,8 +658,8 @@
   </div>
 
   <script>
-    const SUPABASE_URL = "https://lzszxolmrhqibobrsjmq.supabase.co";
-    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6c3p4b2xtcmhxaWJvYnJzam1xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTQ2MDcsImV4cCI6MjExMjA3MDYwN30.5XRc-82UFr92hK8BeNuvYmZn_AxaEfsANi3lrLPJGTU";
+    const SUPABASE_URL = "https://sumdtnwqsppkrwlncenc.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN1bWR0bndxc3Bwa3J3bG5jZW5jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ4Njc2MzgsImV4cCI6MjExMDQ0MzYzOH0.89cQ09wy8M7x2mWpGKU8R3DxLNOpl9pFGqP6mGUOB34";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let currentMinistro = null;
@@ -774,31 +764,25 @@
     }
 
     window.addEventListener("DOMContentLoaded", async () => {
-  const savedSession = localStorage.getItem("igreja_ministro_session");
-  if (savedSession) {
-    try {
-      const parsed = JSON.parse(savedSession);
-      if (parsed && parsed.id && parsed.usuario) currentMinistro = parsed;
-    } catch (_) {
-      localStorage.removeItem("igreja_ministro_session");
+      const savedSession = localStorage.getItem("igreja_ministro_session");
+      if (savedSession) {
+        try {
+          const parsed = JSON.parse(savedSession);
+          if (parsed && parsed.id && parsed.usuario) currentMinistro = parsed;
+        } catch (_) {
+          localStorage.removeItem("igreja_ministro_session");
+        }
+      }
+      await refreshAllData(false);
+    });
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
     }
-  }
-  await refreshAllData(false);
-});
-
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") {
-    refreshAllData(false);
-  }
-});
-
-function showToast(msg) {
-  const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.style.display = "block";
-  clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
-}
 
     function formatBRL(v) {
       return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
